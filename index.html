@@ -11,30 +11,56 @@
     <!-- Google Fonts (Cairo) -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #f4f6f9; color: #333; }
+        body { font-family: 'Cairo', sans-serif; background-color: #f4f6f9; color: #333; font-size: 1rem; }
+        .container { max-width: 1320px; }
         .page { display: none !important; }
         .page.active { display: block !important; }
         .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); position: relative; }
         .section-btn {
-            height: 170px; font-size: 1.4rem; font-weight: bold;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            border-radius: 15px; text-decoration: none; color: white; transition: all 0.3s; cursor: pointer;
+            min-height: 170px; font-size: 1.35rem; font-weight: bold; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            border-radius: 15px; text-decoration: none; color: white; transition: all 0.25s ease; cursor: pointer;
         }
+        .section-btn:hover { transform: translateY(-2px); }
         .bg-contracting { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
         .bg-decor { background: linear-gradient(135deg, #d4a373 0%, #a98467 100%); }
-        .printable-invoice { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border: 1px solid #ddd; }
+        .printable-invoice { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.08); border: 1px solid #ddd; }
         #syncStatus { font-size: 0.85rem; }
-        .company-logo { max-height: 50px; object-fit: contain; }
+        .company-logo { max-height: 48px; object-fit: contain; }
         .stat-card { border-right: 4px solid #0d6efd; border-radius: 8px; background: white; padding: 15px; }
-        
+
+        #refreshProjectsBtn, #refreshDecorBtn { pointer-events: auto !important; opacity: 1 !important; }
+        #refreshProjectsBtn.is-loading, #refreshDecorBtn.is-loading { opacity: 0.8 !important; }
+
         .invoice-letterhead {
             border-bottom: 2px solid #a98467;
             padding-bottom: 15px;
             margin-bottom: 20px;
         }
-        .invoice-letterhead h2 { font-weight: 700; color: #1e3c72; }
+        .invoice-letterhead h2 { font-weight: 700; color: #1e3c72; font-size: 1.6rem; }
         .invoice-letterhead p { margin: 0; font-size: 0.85rem; color: #555; }
         .invoice-dynamic-logo { max-height: 60px; object-fit: contain; }
+
+        @media (max-width: 575.98px) {
+            body { font-size: 0.92rem; }
+            .section-btn { min-height: 130px; font-size: 1.1rem; }
+            .printable-invoice { padding: 14px; }
+            .navbar .container { gap: 8px; }
+        }
+
+        @media (min-width: 768px) and (max-width: 1199.98px) {
+            .container { max-width: 96%; }
+            .section-btn { min-height: 185px; font-size: 1.35rem; }
+        }
+
+        @media (min-width: 1600px) {
+            body { font-size: 1.18rem; }
+            .container { max-width: 1560px; }
+            .section-btn { min-height: 230px; font-size: 1.7rem; }
+            h3 { font-size: 2.1rem; }
+            h4 { font-size: 1.65rem; }
+            .btn { font-size: 1.05rem; }
+        }
 
         @media print {
             body * { visibility: hidden; }
@@ -48,8 +74,8 @@
 
     <!-- 1. صفحة تسجيل الدخول -->
     <div id="loginPage" class="page active">
-        <div class="container min-vh-100 d-flex align-items-center justify-content-center">
-            <div class="card card-custom p-4 col-md-5 col-lg-4 text-center">
+        <div class="container min-vh-100 d-flex align-items-center justify-content-center py-3">
+            <div class="card card-custom p-4 col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4 text-center">
                 <div class="d-flex justify-content-end mb-2">
                     <button class="btn btn-sm btn-outline-secondary lang-toggle-btn" type="button"><i class="fas fa-globe me-1"></i> <span class="lang-toggle-text">English</span></button>
                 </div>
@@ -61,8 +87,8 @@
                 <p class="text-muted small mb-3" data-lang="loginSubtitle">تسجيل الدخول للنظام الإداري</p>
                 
                 <div class="mb-3 text-start">
-                    <label class="form-label fw-bold" data-lang="usernameLabel">اسم المستخدم</label>
-                    <input type="text" class="form-control" id="loginUsername" placeholder="أدخل اسم المستخدم هنا">
+                    <label class="form-label fw-bold" data-lang="usernameLabel">البريد الإلكتروني أو اسم المستخدم</label>
+                    <input type="text" class="form-control" id="loginUsername" placeholder="أدخل البريد الإلكتروني أو اسم المستخدم">
                 </div>
                 <div class="mb-3 text-start">
                     <label class="form-label fw-bold" data-lang="passwordLabel">كلمة المرور</label>
@@ -82,24 +108,29 @@
                     <img id="headerLogo" src="" class="company-logo d-none" alt="Logo">
                     <span id="headerCompanyName"><i class="fas fa-hard-hat me-2"></i>منارة وادي العين للمقاولات والديكور</span>
                 </span>
-                <div class="d-flex align-items-center gap-2">
-                    <span id="syncStatus" class="text-info me-2"><i class="fas fa-check-circle me-1"></i> متصل</span>
-                    <button class="btn btn-outline-light btn-sm lang-toggle-btn" type="button"><i class="fas fa-globe me-1"></i> <span class="lang-toggle-text">English</span></button>
-                    <button id="adminReportsBtn" class="btn btn-outline-info btn-sm"><i class="fas fa-chart-line me-1"></i> <span data-lang="reportsBtn">التقارير</span></button>
-                    <button id="adminUsersBtn" class="btn btn-outline-warning btn-sm"><i class="fas fa-cog me-1"></i> <span data-lang="settingsBtn">الإعدادات والمستخدمين</span></button>
-                    <button class="btn btn-outline-danger btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i> <span data-lang="logoutBtn">خروج</span></button>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse justify-content-end" id="mainNavbarContent">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+                        <span id="syncStatus" class="text-info me-2"><i class="fas fa-check-circle me-1"></i> متصل</span>
+                        <button class="btn btn-outline-light btn-sm lang-toggle-btn" type="button"><i class="fas fa-globe me-1"></i> <span class="lang-toggle-text">English</span></button>
+                        <button id="adminReportsBtn" class="btn btn-outline-info btn-sm"><i class="fas fa-chart-line me-1"></i> <span data-lang="reportsBtn">التقارير</span></button>
+                        <button id="adminUsersBtn" class="btn btn-outline-warning btn-sm"><i class="fas fa-cog me-1"></i> <span data-lang="settingsBtn">الإعدادات والمستخدمين</span></button>
+                        <button class="btn btn-outline-danger btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i> <span data-lang="logoutBtn">خروج</span></button>
+                    </div>
                 </div>
             </div>
         </nav>
         <div class="container py-4">
             <h3 class="text-center mb-4 fw-bold" data-lang="chooseSection">اختر القسم للبدء</h3>
             <div class="row g-4 justify-content-center">
-                <div class="col-md-5" id="navContractingCard">
+                <div class="col-12 col-sm-10 col-md-6 col-lg-5" id="navContractingCard">
                     <div class="section-btn bg-contracting shadow" id="goToContracting">
                         <i class="fas fa-city fa-2x mb-3"></i> <span data-lang="contractingSec">مقاولات البناء</span>
                     </div>
                 </div>
-                <div class="col-md-5" id="navDecorCard">
+                <div class="col-12 col-sm-10 col-md-6 col-lg-5" id="navDecorCard">
                     <div class="section-btn bg-decor shadow" id="goToDecor">
                         <i class="fas fa-paint-roller fa-2x mb-3"></i> <span data-lang="decorSec">أعمال الديكور</span>
                     </div>
@@ -120,7 +151,7 @@
             <div class="card card-custom p-3 mb-4 no-print">
                 <h5 class="fw-bold mb-3"><i class="fas fa-filter me-2"></i>خيارات فلترة التقرير</h5>
                 <div class="row g-3 align-items-end">
-                    <div class="col-md-3">
+                    <div class="col-12 col-sm-6 col-md-3">
                         <label class="form-label small">نوع التقرير</label>
                         <select id="reportPeriodType" class="form-select form-select-sm">
                             <option value="all">الشامل (الكل)</option>
@@ -131,15 +162,15 @@
                             <option value="custom">تحديد تاريخ مخصص</option>
                         </select>
                     </div>
-                    <div class="col-md-3 custom-date-box d-none" id="startDateBox">
+                    <div class="col-12 col-sm-6 col-md-3 custom-date-box d-none" id="startDateBox">
                         <label class="form-label small">من تاريخ</label>
                         <input type="date" id="reportStartDate" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-3 custom-date-box d-none" id="endDateBox">
+                    <div class="col-12 col-sm-6 col-md-3 custom-date-box d-none" id="endDateBox">
                         <label class="form-label small">إلى تاريخ</label>
                         <input type="date" id="reportEndDate" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-12 col-sm-6 col-md-3">
                         <button class="btn btn-primary btn-sm w-100" id="applyReportFilter"><i class="fas fa-search me-1"></i> تطبيق الفلترة وعرض التقرير</button>
                     </div>
                 </div>
@@ -154,16 +185,16 @@
 
                 <h5 class="fw-bold text-primary mb-3"><i class="fas fa-building me-2"></i>ملخص قسم المقاولات</h5>
                 <div class="row g-3 mb-4">
-                    <div class="col-md-4"><div class="stat-card"><span class="text-muted small">إجمالي قيمة المشاريع</span><h4 class="fw-bold text-primary mt-1" id="repContractingTotal">0 OMR</h4></div></div>
-                    <div class="col-md-4"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">إجمالي مصروفات المواد</span><h4 class="fw-bold text-danger mt-1" id="repContractingExpenses">0 OMR</h4></div></div>
-                    <div class="col-md-4"><div class="stat-card" style="border-color: #198754;"><span class="text-muted small">صافي المتبقي / الأرباح</span><h4 class="fw-bold text-success mt-1" id="repContractingNet">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card"><span class="text-muted small">إجمالي قيمة المشاريع</span><h4 class="fw-bold text-primary mt-1" id="repContractingTotal">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">إجمالي مصروفات المواد</span><h4 class="fw-bold text-danger mt-1" id="repContractingExpenses">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #198754;"><span class="text-muted small">صافي المتبقي / الأرباح</span><h4 class="fw-bold text-success mt-1" id="repContractingNet">0 OMR</h4></div></div>
                 </div>
 
                 <h5 class="fw-bold text-warning mb-3"><i class="fas fa-paint-roller me-2"></i>ملخص قسم الديكور</h5>
                 <div class="row g-3 mb-4">
-                    <div class="col-md-4"><div class="stat-card" style="border-color: #ffc107;"><span class="text-muted small">إجمالي عقود الديكور</span><h4 class="fw-bold text-dark mt-1" id="repDecorTotalVal">0 OMR</h4></div></div>
-                    <div class="col-md-4"><div class="stat-card" style="border-color: #198754;"><span class="text-muted small">إجمالي المبالغ المحصلة</span><h4 class="fw-bold text-success mt-1" id="repDecorPaidVal">0 OMR</h4></div></div>
-                    <div class="col-md-4"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">المبالغ المتبقية للتحصيل</span><h4 class="fw-bold text-danger mt-1" id="repDecorRemainingVal">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #ffc107;"><span class="text-muted small">إجمالي عقود الديكور</span><h4 class="fw-bold text-dark mt-1" id="repDecorTotalVal">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #198754;"><span class="text-muted small">إجمالي المبالغ المحصلة</span><h4 class="fw-bold text-success mt-1" id="repDecorPaidVal">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">المبالغ المتبقية للتحصيل</span><h4 class="fw-bold text-danger mt-1" id="repDecorRemainingVal">0 OMR</h4></div></div>
                 </div>
             </div>
             <div class="mt-3 text-end no-print">
@@ -182,7 +213,7 @@
         </nav>
         <div class="container">
             <div class="row g-4">
-                <div class="col-md-4">
+                <div class="col-12 col-lg-4">
                     <div class="card card-custom p-3 mb-3">
                         <h5 class="fw-bold mb-3"><i class="fas fa-building me-2"></i>هوية الشركة</h5>
                         <div class="mb-3">
@@ -199,14 +230,32 @@
                         <input type="file" id="logoInput" class="form-control form-control-sm mb-2" accept="image/*">
                         <button class="btn btn-sm btn-outline-danger w-100" id="removeLogoBtn">حذف الشعار</button>
                     </div>
+
+                    <div class="card card-custom p-3 mb-3">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-key me-2"></i>تعديل كلمة المرور</h5>
+                        <div class="mb-2">
+                            <label class="form-label small">الحساب المراد تعديله</label>
+                            <select id="changePassTargetUser" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small">كلمة المرور الجديدة</label>
+                            <input type="password" id="newAccountPassword" class="form-control form-control-sm" placeholder="أدخل كلمة المرور الجديدة">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">تأكيد كلمة المرور الجديدة</label>
+                            <input type="password" id="confirmAccountPassword" class="form-control form-control-sm" placeholder="أعد إدخال كلمة المرور">
+                        </div>
+                        <button type="button" class="btn btn-warning w-100 fw-bold" id="updatePasswordBtn"><i class="fas fa-check me-1"></i> حفظ كلمة المرور الجديدة</button>
+                    </div>
                 </div>
 
-                <div class="col-md-8">
+                <div class="col-12 col-lg-8">
                     <div class="card card-custom p-3 mb-4">
                         <h5 class="fw-bold mb-3"><i class="fas fa-user-plus me-2"></i>إضافة مستخدم جديد وصلاحياته</h5>
                         <div class="row g-2">
-                            <div class="col-md-6 mb-2"><input type="text" class="form-control" id="newUsername" placeholder="اسم المستخدم"></div>
-                            <div class="col-md-6 mb-2"><input type="password" class="form-control" id="newPassword" placeholder="كلمة المرور"></div>
+                            <div class="col-12 col-md-4 mb-2"><input type="text" class="form-control" id="newUsername" placeholder="اسم المستخدم"></div>
+                            <div class="col-12 col-md-4 mb-2"><input type="email" class="form-control" id="newUserEmail" placeholder="البريد الإلكتروني (اختياري)"></div>
+                            <div class="col-12 col-md-4 mb-2"><input type="password" class="form-control" id="newPassword" placeholder="كلمة المرور"></div>
                         </div>
                         <div class="my-2">
                             <label class="fw-bold small mb-2">الصلاحيات:</label>
@@ -224,7 +273,7 @@
                         <h5 class="fw-bold mb-3"><i class="fas fa-users me-2"></i>قائمة المستخدمين</h5>
                         <div class="table-responsive">
                             <table class="table table-hover align-middle">
-                                <thead><tr><th>المستخدم</th><th>الدور</th><th>الصلاحيات</th><th>إجراء</th></tr></thead>
+                                <thead><tr><th>المستخدم / البريد</th><th>الدور</th><th>الصلاحيات</th><th>إجراء</th></tr></thead>
                                 <tbody id="usersTableBody"></tbody>
                             </table>
                         </div>
@@ -244,20 +293,21 @@
         </nav>
         <div class="container">
             <div class="row align-items-center mb-4 g-2">
-                <div class="col-md-4"><h4 class="mb-0">قائمة المشاريع</h4></div>
-                <div class="col-md-5">
+                <div class="col-12 col-md-3"><h4 class="mb-0">قائمة المشاريع</h4></div>
+                <div class="col-12 col-md-5">
                     <input type="text" id="searchProjectInput" class="form-control form-control-sm" placeholder="بحث باسم المشروع، الرقم المدني، أو الهاتف...">
                 </div>
-                <div class="col-md-3 text-end d-flex gap-1 justify-content-end">
-                    <button class="btn btn-outline-primary btn-sm" id="refreshProjectsBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
-                    <button id="addProjectBtn" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#newProjectModal" onclick="openAddProjectModal()"><i class="fas fa-plus me-1"></i> مشروع جديد</button>
+                <div class="col-12 col-md-4 text-end d-flex flex-wrap gap-2 justify-content-md-end">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="refreshProjectsBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
+                    <button type="button" id="addProjectBtn" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#newProjectModal" onclick="openAddProjectModal()"><i class="fas fa-plus me-1"></i> مشروع جديد</button>
                 </div>
             </div>
-            <div class="row" id="projectsList"></div>
+            <div class="row g-3" id="projectsList"></div>
+            <div class="mt-3 small text-muted" id="contractingDebugInfo"></div>
         </div>
     </div>
 
-    <!-- 6. تفاصيل المشروع -->
+    <!-- 6. تفاصيل مشروع المقاولات -->
     <div id="projectDetailsPage" class="page">
         <nav class="navbar navbar-dark bg-secondary mb-4">
             <div class="container">
@@ -266,16 +316,16 @@
             </div>
         </nav>
         <div class="container">
-            <div class="row mb-4">
-                <div class="col-md-4"><div class="card p-3 bg-primary text-white text-center"><h5>إجمالي القيمة</h5><h3 id="projTotalCostVal">0</h3></div></div>
-                <div class="col-md-4"><div class="card p-3 bg-warning text-dark text-center"><h5>إجمالي المصروفات</h5><h3 id="projTotalExpenses">0</h3></div></div>
-                <div class="col-md-4"><div class="card p-3 bg-success text-white text-center"><h5>المبلغ المتبقي</h5><h3 id="projRemainingCost">0</h3></div></div>
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-4"><div class="card p-3 bg-primary text-white text-center"><h5>إجمالي القيمة</h5><h3 id="projTotalCostVal">0</h3></div></div>
+                <div class="col-12 col-md-4"><div class="card p-3 bg-warning text-dark text-center"><h5>إجمالي المصروفات</h5><h3 id="projTotalExpenses">0</h3></div></div>
+                <div class="col-12 col-md-4"><div class="card p-3 bg-success text-white text-center"><h5>المبلغ المتبقي</h5><h3 id="projRemainingCost">0</h3></div></div>
             </div>
 
             <div class="row align-items-center mb-3 g-2">
-                <div class="col-md-6"><h5>مواد ومشتريات البناء</h5></div>
-                <div class="col-md-4"><input type="text" id="searchMaterialInput" class="form-control form-control-sm" placeholder="بحث باسم المادة..."></div>
-                <div class="col-md-2 text-end"><button id="addMaterialBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addMaterialModal"><i class="fas fa-cart-plus me-1"></i> إضافة مادة</button></div>
+                <div class="col-12 col-md-6"><h5>مواد ومشتريات البناء</h5></div>
+                <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchMaterialInput" class="form-control form-control-sm" placeholder="بحث باسم المادة..."></div>
+                <div class="col-12 col-sm-5 col-md-2 text-end"><button id="addMaterialBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addMaterialModal"><i class="fas fa-cart-plus me-1"></i> إضافة مادة</button></div>
             </div>
 
             <div class="table-responsive bg-white p-3 rounded shadow-sm">
@@ -289,7 +339,7 @@
         </div>
     </div>
 
-    <!-- 7. قسم الديكور -->
+    <!-- 7. قسم الديكور (قائمة المشاريع + الفاتورة) -->
     <div id="decorPage" class="page">
         <nav class="navbar navbar-dark bg-warning text-dark mb-4">
             <div class="container">
@@ -298,18 +348,29 @@
             </div>
         </nav>
         <div class="container">
-            <div class="row mb-3 no-print">
-                <div class="col-md-6 offset-md-3">
-                    <input type="text" id="searchDecorInput" class="form-control" placeholder="🔍 بحث عن عميل سابق (بالاسم، الرقم المدني، أو رقم الهاتف)..." onkeyup="filterDecorInvoices()">
+            <div class="row align-items-center mb-3 g-2 no-print">
+                <div class="col-12 col-md-3"><h4 class="mb-0">قائمة مشاريع الديكور</h4></div>
+                <div class="col-12 col-md-5">
+                    <input type="text" id="searchDecorInput" class="form-control form-control-sm" placeholder="🔍 بحث في مشاريع الديكور (بالاسم، الرقم المدني، أو الهاتف)..." onkeyup="filterDecorInvoices()">
+                </div>
+                <div class="col-12 col-md-4 text-end d-flex flex-wrap gap-2 justify-content-md-end">
+                    <button type="button" class="btn btn-outline-dark btn-sm" id="refreshDecorBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
+                    <button type="button" class="btn btn-success btn-sm" id="openNewDecorInvoiceBtn" data-bs-toggle="modal" data-bs-target="#newDecorProjectModal" onclick="openNewDecorModal()"><i class="fas fa-plus me-1"></i> إضافة فاتورة</button>
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-md-5 mb-4 no-print">
+            <div class="row g-3 mb-4 no-print" id="decorProjectsList"></div>
+
+            <hr class="my-4 no-print">
+
+            <!-- نموذج الفاتورة للطباعة والتعديل المباشر -->
+            <div class="row g-4" id="decorInvoiceSection">
+                <div class="col-12 col-lg-5 mb-4 no-print">
                     <div class="card card-custom p-4">
                         <h5 class="fw-bold mb-3"><i class="fas fa-file-invoice me-2"></i>تفاصيل فاتورة الديكور</h5>
+                        <input type="hidden" id="activeDecorInvoiceId">
                         
-                        <div class="mb-2"><label class="form-label small fw-bold">اسم العميل</label><input type="text" class="form-control form-control-sm" id="decClientName"></div>
+                        <div class="mb-2"><label class="form-label small fw-bold">اسم العميل / المشروع</label><input type="text" class="form-control form-control-sm" id="decClientName"></div>
                         <div class="mb-2"><label class="form-label small fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control form-control-sm border-danger" id="decCivilId" placeholder="أدخل الرقم المدني إجبارياً"></div>
                         <div class="mb-2"><label class="form-label small fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control form-control-sm" id="decClientPhone" placeholder="96899000000"></div>
                         <div class="mb-3"><label class="form-label small fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control form-control-sm" id="decPaid" value="0"></div>
@@ -339,10 +400,10 @@
                     </div>
                 </div>
 
-                <div class="col-md-7">
+                <div class="col-12 col-lg-7">
                     <div id="printableArea" class="printable-invoice">
                         <div class="invoice-letterhead">
-                            <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div>
                                     <h2 class="mb-0">منارة وادي العـيــن</h2>
                                     <p class="fw-bold">MANARAT WADI ALAIN</p>
@@ -352,7 +413,7 @@
                                     <div id="invoiceLogoPlaceholder" class="fw-bold text-primary" style="font-size: 0.8rem;">ROZANA</div>
                                 </div>
                             </div>
-                            <div class="d-flex justify-content-between mt-2 pt-2 border-top" style="font-size: 0.75rem;">
+                            <div class="d-flex justify-content-between flex-wrap gap-2 mt-2 pt-2 border-top" style="font-size: 0.75rem;">
                                 <span><strong>س.ت / CR No:</strong> 1366863</span>
                                 <span><strong>الرمز الضريبي / Tax Card:</strong> 1685918</span>
                                 <span><strong>ر.ب / P.C:</strong> 611</span>
@@ -368,34 +429,36 @@
                             <div class="col-6 text-end"><strong>الهاتف:</strong> <span id="viewClientPhone">-</span></div>
                         </div>
 
-                        <table class="table table-bordered my-3 align-middle text-center" style="font-size: 0.9rem;">
-                            <thead class="table-light">
-                                <tr>
-                                    <th style="width: 8%;">#</th>
-                                    <th>اسم المادة / الخدمة</th>
-                                    <th style="width: 15%;">الكمية</th>
-                                    <th style="width: 20%;">سعر الوحدة</th>
-                                    <th style="width: 20%;">المجموع</th>
-                                </tr>
-                            </thead>
-                            <tbody id="viewDecorItemsBody">
-                                <tr><td colspan="5" class="text-muted">لم يتم إضافة أي بنود بعد.</td></tr>
-                            </tbody>
-                            <tfoot class="table-light fw-bold">
-                                <tr>
-                                    <td colspan="4" class="text-end">الإجمالي الكلي:</td>
-                                    <td id="viewTotal" class="text-primary">0 OMR</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="4" class="text-end text-success">المبلغ المدفوع:</td>
-                                    <td id="viewPaid" class="text-success">0 OMR</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="4" class="text-end text-danger">المبلغ المتبقي:</td>
-                                    <td id="viewRemaining" class="text-danger fw-bold">0 OMR</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                        <div class="table-responsive">
+                            <table class="table table-bordered my-3 align-middle text-center" style="font-size: 0.9rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 8%;">#</th>
+                                        <th>اسم المادة / الخدمة</th>
+                                        <th style="width: 15%;">الكمية</th>
+                                        <th style="width: 20%;">سعر الوحدة</th>
+                                        <th style="width: 20%;">المجموع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="viewDecorItemsBody">
+                                    <tr><td colspan="5" class="text-muted">لم يتم إضافة أي بنود بعد.</td></tr>
+                                </tbody>
+                                <tfoot class="table-light fw-bold">
+                                    <tr>
+                                        <td colspan="4" class="text-end">الإجمالي الكلي:</td>
+                                        <td id="viewTotal" class="text-primary">0 OMR</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end text-success">المبلغ المدفوع:</td>
+                                        <td id="viewPaid" class="text-success">0 OMR</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end text-danger">المبلغ المتبقي:</td>
+                                        <td id="viewRemaining" class="text-danger fw-bold">0 OMR</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
 
                         <p class="mb-1"><strong>ملاحظات وشروط:</strong> <span id="viewNotes">-</span></p>
                         
@@ -405,7 +468,7 @@
                         </div>
                     </div>
                     
-                    <div class="mt-3 d-flex gap-2 no-print">
+                    <div class="mt-3 d-flex flex-wrap gap-2 no-print">
                         <button class="btn btn-success flex-fill" id="sendWhatsAppBtn"><i class="fab fa-whatsapp me-1"></i> إرسال عبر الواتساب</button>
                         <button class="btn btn-secondary flex-fill" onclick="window.print()"><i class="fas fa-print me-1"></i> طباعة الفاتورة</button>
                     </div>
@@ -414,7 +477,98 @@
         </div>
     </div>
 
+    <!-- 8. صفحة تفاصيل مشروع الديكور -->
+    <div id="decorProjectDetailsPage" class="page">
+        <nav class="navbar navbar-dark bg-secondary mb-4">
+            <div class="container">
+                <span class="navbar-brand" id="currentDecorProjectTitle">تفاصيل مشروع الديكور</span>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-warning btn-sm fw-bold" id="goToDecorInvoiceViewBtn"><i class="fas fa-file-invoice me-1"></i> الفاتورة والطباعة</button>
+                    <button class="btn btn-light btn-sm" id="backToDecorFromDetails"><i class="fas fa-arrow-right me-1"></i> رجوع لمشاريع الديكور</button>
+                </div>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-4"><div class="card p-3 bg-primary text-white text-center"><h5>إجمالي قيمة المشروع</h5><h3 id="decDetailTotalVal">0 OMR</h3></div></div>
+                <div class="col-12 col-md-4"><div class="card p-3 bg-warning text-dark text-center"><h5>المبلغ المدفوع</h5><h3 id="decDetailPaidVal">0 OMR</h3></div></div>
+                <div class="col-12 col-md-4"><div class="card p-3 bg-success text-white text-center"><h5>المبلغ المتبقي</h5><h3 id="decDetailRemainingVal">0 OMR</h3></div></div>
+            </div>
+
+            <div class="card card-custom p-3 mb-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-bold">تحديث المبلغ المدفوع (OMR)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="number" id="decDetailPaidInput" class="form-control" value="0">
+                            <button type="button" class="btn btn-success" id="saveDecDetailPaidBtn"><i class="fas fa-save me-1"></i> حفظ الدفعة</button>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label small fw-bold">ملاحظات المشروع</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="decDetailNotesInput" class="form-control" placeholder="ملاحظات وشروط المشروع...">
+                            <button type="button" class="btn btn-outline-primary" id="saveDecDetailNotesBtn"><i class="fas fa-check me-1"></i> حفظ الملاحظات</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row align-items-center mb-3 g-2">
+                <div class="col-12 col-md-5"><h5>جدول البنود والمواد والخدمات</h5></div>
+                <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchDecorDetailItemInput" class="form-control form-control-sm" placeholder="بحث باسم البند أو المادة..."></div>
+                <div class="col-12 col-sm-5 col-md-3 text-end"><button id="openAddDecorDetailItemBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addDecorDetailItemModal"><i class="fas fa-plus-circle me-1"></i> إضافة بند / مادة</button></div>
+            </div>
+
+            <div class="table-responsive bg-white p-3 rounded shadow-sm">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th class="text-start">اسم المادة / الخدمة</th>
+                            <th>الكمية</th>
+                            <th>سعر الوحدة</th>
+                            <th>المجموع</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="decorDetailItemsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Modals -->
+    <div class="modal fade" id="addDecorDetailItemModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">إضافة بند / مادة لمشروع الديكور</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">اسم المادة أو الخدمة</label><input type="text" class="form-control" id="detailItemDesc" placeholder="مثال: تركيب جيبسون بورد"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">الكمية</label><input type="number" class="form-control" id="detailItemQty" placeholder="مثال: 35"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">سعر الوحدة (OMR)</label><input type="number" class="form-control" id="detailItemPrice" placeholder="مثال: 4.5"></div>
+                    <button type="button" class="btn btn-success w-100 fw-bold" id="saveDecorDetailItemBtn"><i class="fas fa-save me-1"></i> حفظ البند سحابياً</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="newDecorProjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">إضافة فاتورة / مشروع ديكور جديد</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">اسم العميل / المشروع</label><input type="text" class="form-control" id="modalDecClientName" placeholder="أدخل اسم العميل أو مشروع الديكور" required></div>
+                    <div class="mb-3"><label class="form-label fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control border-danger" id="modalDecCivilId" placeholder="أدخل الرقم المدني إجبارياً" required></div>
+                    <div class="mb-3"><label class="form-label fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control" id="modalDecPhone" placeholder="96899000000"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control" id="modalDecPaid" value="0"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">ملاحظات وشروط</label><textarea class="form-control" id="modalDecNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
+                    <button type="button" class="btn btn-success w-100 fw-bold" id="saveNewDecorProjectBtn"><i class="fas fa-save me-1"></i> حفظ وإضافة للقائمة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="newProjectModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -449,7 +603,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
-        const CURRENT_APP_VERSION = "4.9-JSONP-SYNC"; 
+        const CURRENT_APP_VERSION = "5.4-DEEP-EXTRACT"; 
         
         let currentLang = localStorage.getItem('app_lang') || 'ar';
 
@@ -457,7 +611,7 @@
             ar: {
                 appTitle: "نظام إدارة المقاولات والديكور المتكامل",
                 loginSubtitle: "تسجيل الدخول للنظام الإداري",
-                usernameLabel: "اسم المستخدم",
+                usernameLabel: "البريد الإلكتروني أو اسم المستخدم",
                 passwordLabel: "كلمة المرور",
                 loginBtn: "تسجيل الدخول",
                 reportsBtn: "التقارير",
@@ -470,7 +624,7 @@
             en: {
                 appTitle: "Integrated Contracting & Decor Management System",
                 loginSubtitle: "Login to Administrative System",
-                usernameLabel: "Username",
+                usernameLabel: "Email or Username",
                 passwordLabel: "Password",
                 loginBtn: "Login",
                 reportsBtn: "Reports",
@@ -487,14 +641,16 @@
             projects: [],
             decorInvoices: [],
             users: [
-                { username: 'admin', password: '123', role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } }
+                { username: 'admin', email: '', password: '123', role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } }
             ],
             logo: ""
         };
 
         let currentUser = null;
         let activeProjectId = null;
+        let activeDecorProjectId = null;
         let currentDecorItems = [];
+        let cloudSyncTimer = null;
 
         document.addEventListener("DOMContentLoaded", function() {
             checkAndClear();
@@ -543,6 +699,21 @@
             const backToMainFromDecor = document.getElementById('backToMainFromDecor');
             if(backToMainFromDecor) backToMainFromDecor.onclick = () => showPage('mainPage');
 
+            const backToDecorFromDetails = document.getElementById('backToDecorFromDetails');
+            if(backToDecorFromDetails) backToDecorFromDetails.onclick = () => showPage('decorPage');
+
+            const goToDecorInvoiceViewBtn = document.getElementById('goToDecorInvoiceViewBtn');
+            if(goToDecorInvoiceViewBtn) {
+                goToDecorInvoiceViewBtn.onclick = function() {
+                    if (activeDecorProjectId) {
+                        loadDecorInvoiceToEditor(activeDecorProjectId);
+                    }
+                    showPage('decorPage');
+                    const invSec = document.getElementById('decorInvoiceSection');
+                    if (invSec) invSec.scrollIntoView({ behavior: 'smooth' });
+                };
+            }
+
             const applyReportFilter = document.getElementById('applyReportFilter');
             if(applyReportFilter) applyReportFilter.onclick = generateReports;
 
@@ -551,6 +722,9 @@
             
             const saveCompanyNameBtn = document.getElementById('saveCompanyNameBtn');
             if(saveCompanyNameBtn) saveCompanyNameBtn.onclick = saveCompanyName;
+
+            const updatePasswordBtn = document.getElementById('updatePasswordBtn');
+            if(updatePasswordBtn) updatePasswordBtn.onclick = updateUserPassword;
 
             const logoInput = document.getElementById('logoInput');
             if(logoInput) logoInput.onchange = previewAndSaveLogo;
@@ -564,13 +738,44 @@
             const searchProjectInput = document.getElementById('searchProjectInput');
             if(searchProjectInput) searchProjectInput.onkeyup = filterProjects;
 
-            // زر التحديث الفوري المضمون عبر جلب البيانات السحابية الحية
             const refreshProjectsBtn = document.getElementById('refreshProjectsBtn');
             if(refreshProjectsBtn) {
+                refreshProjectsBtn.disabled = false;
+                refreshProjectsBtn.classList.remove('disabled', 'is-loading');
                 refreshProjectsBtn.onclick = function() {
-                    fetchDataFromCloud();
+                    initLocalData();
+                    filterProjects();
+                    resetRefreshButtonState();
+                    fetchDataFromCloud(true);
                 };
             }
+
+            const refreshDecorBtn = document.getElementById('refreshDecorBtn');
+            if(refreshDecorBtn) {
+                refreshDecorBtn.disabled = false;
+                refreshDecorBtn.classList.remove('disabled', 'is-loading');
+                refreshDecorBtn.onclick = function() {
+                    initLocalData();
+                    renderDecorProjectsList();
+                    resetRefreshButtonState();
+                    fetchDataFromCloud(true);
+                };
+            }
+
+            const saveNewDecorProjectBtn = document.getElementById('saveNewDecorProjectBtn');
+            if(saveNewDecorProjectBtn) saveNewDecorProjectBtn.onclick = saveNewDecorProjectFromModal;
+
+            const saveDecorDetailItemBtn = document.getElementById('saveDecorDetailItemBtn');
+            if(saveDecorDetailItemBtn) saveDecorDetailItemBtn.onclick = addDecorDetailItemFromModal;
+
+            const searchDecorDetailItemInput = document.getElementById('searchDecorDetailItemInput');
+            if(searchDecorDetailItemInput) searchDecorDetailItemInput.onkeyup = filterDecorDetailItems;
+
+            const saveDecDetailPaidBtn = document.getElementById('saveDecDetailPaidBtn');
+            if(saveDecDetailPaidBtn) saveDecDetailPaidBtn.onclick = saveDecorDetailPaid;
+
+            const saveDecDetailNotesBtn = document.getElementById('saveDecDetailNotesBtn');
+            if(saveDecDetailNotesBtn) saveDecDetailNotesBtn.onclick = saveDecorDetailNotes;
 
             const saveProjectBtn = document.getElementById('saveProjectBtn');
             if(saveProjectBtn) saveProjectBtn.onclick = saveProject;
@@ -585,22 +790,55 @@
             if(addDecorItemBtn) addDecorItemBtn.onclick = addDecorItem;
 
             const updateDecorInvoiceBtn = document.getElementById('updateDecorInvoiceBtn');
-            if(updateDecorInvoiceBtn) updateDecorInvoiceBtn.onclick = generateDecorInvoice;
+            if(updateDecorInvoiceBtn) updateDecorInvoiceBtn.onclick = () => generateDecorInvoice(false);
 
             const decPaid = document.getElementById('decPaid');
-            if(decPaid) decPaid.oninput = generateDecorInvoice;
+            if(decPaid) decPaid.oninput = () => generateDecorInvoice(false);
 
             const sendWhatsAppBtn = document.getElementById('sendWhatsAppBtn');
             if(sendWhatsAppBtn) sendWhatsAppBtn.onclick = sendWhatsApp;
 
             checkSession();
-            fetchDataFromCloud(); // جلب البيانات تلقائياً عند فتح النظام
+            renderProjects();
+            fetchDataFromCloud(false);
         });
+
+        function resetRefreshButtonState() {
+            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = false;
+                btn.classList.remove('disabled', 'is-loading');
+                btn.innerHTML = '<i class="fas fa-sync me-1"></i> ' + (currentLang === 'ar' ? 'تحديث' : 'Refresh');
+            });
+            if (cloudSyncTimer) {
+                clearTimeout(cloudSyncTimer);
+                cloudSyncTimer = null;
+            }
+        }
+
+        function setRefreshButtonLoading() {
+            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = false;
+                btn.classList.remove('disabled');
+                btn.classList.add('is-loading');
+                btn.innerHTML = '<i class="fas fa-sync fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري التحديث...' : 'Updating...');
+            });
+            if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                resetRefreshButtonState();
+            }, 6000);
+        }
 
         function toggleLanguage() {
             currentLang = (currentLang === 'ar') ? 'en' : 'ar';
             localStorage.setItem('app_lang', currentLang);
             applyLanguage(currentLang);
+            resetRefreshButtonState();
+            filterProjects();
+            renderDecorProjectsList();
         }
 
         function applyLanguage(lang) {
@@ -626,7 +864,6 @@
             });
         }
 
-        // دالة الفحص والتنظيف المطلوبة مع الحفاظ على البيانات السابقة
         function checkAndClear() {
             const savedVersion = localStorage.getItem('app_system_version');
             if (savedVersion !== CURRENT_APP_VERSION) {
@@ -640,9 +877,9 @@
                     if(existing) {
                         oldLogo = existing.logo || "";
                         oldName = existing.companyName || "منارة وادي العين";
-                        oldUsers = existing.users || [];
-                        oldProjects = existing.projects || [];
-                        oldDecor = existing.decorInvoices || [];
+                        oldUsers = Array.isArray(existing.users) ? existing.users : [];
+                        oldProjects = Array.isArray(existing.projects) ? existing.projects : [];
+                        oldDecor = Array.isArray(existing.decorInvoices) ? existing.decorInvoices : [];
                     }
                 } catch(e) {}
 
@@ -658,44 +895,115 @@
             }
         }
 
+        function parseListSafe(val) {
+            if (Array.isArray(val)) return val;
+            if (typeof val === 'string' && val.trim()) {
+                try {
+                    const parsed = JSON.parse(val);
+                    if (Array.isArray(parsed)) return parsed;
+                    if (parsed && typeof parsed === 'object') {
+                        if (Array.isArray(parsed.projects)) return parsed.projects;
+                    }
+                } catch(e) { return []; }
+            }
+            return [];
+        }
+
+        function extractProjectsFromPayload(payload) {
+            if (!payload) return [];
+            if (typeof payload === 'string') {
+                try { payload = JSON.parse(payload); } catch(e) { return []; }
+            }
+            if (Array.isArray(payload)) return payload;
+            if (typeof payload === 'object') {
+                const candidateKeys = ['projects', 'contractingProjects', 'buildingProjects', 'data', 'dbData', 'payload'];
+                for (let i = 0; i < candidateKeys.length; i++) {
+                    const key = candidateKeys[i];
+                    if (payload[key] !== undefined) {
+                        if (Array.isArray(payload[key])) {
+                            const looksLikeProjects = payload[key].some(item => item && typeof item === 'object' && ('name' in item || 'total' in item || 'civilId' in item));
+                            if (looksLikeProjects || key !== 'data') return payload[key];
+                        } else if (typeof payload[key] === 'object' || typeof payload[key] === 'string') {
+                            const nested = extractProjectsFromPayload(payload[key]);
+                            if (nested.length > 0) return nested;
+                        }
+                    }
+                }
+            }
+            return [];
+        }
+
         function initLocalData() {
             try {
                 const localSaved = localStorage.getItem('app_system_db');
                 if (localSaved) {
                     const parsed = JSON.parse(localSaved);
                     if(parsed && typeof parsed === 'object') {
-                        if(parsed.projects && Array.isArray(parsed.projects)) dbData.projects = parsed.projects;
-                        if(parsed.decorInvoices && Array.isArray(parsed.decorInvoices)) dbData.decorInvoices = parsed.decorInvoices;
-                        if(parsed.users && Array.isArray(parsed.users) && parsed.users.length > 0) dbData.users = parsed.users;
-                        dbData.logo = parsed.logo || "";
-                        dbData.companyName = parsed.companyName || "منارة وادي العين";
+                        const localProjects = extractProjectsFromPayload(parsed);
+                        const localDecor = parseListSafe(parsed.decorInvoices);
+                        const localUsers = parseListSafe(parsed.users);
+                        if(localProjects.length > 0 || !Array.isArray(dbData.projects) || dbData.projects.length === 0) {
+                            dbData.projects = localProjects;
+                        }
+                        if(localDecor.length > 0 || !Array.isArray(dbData.decorInvoices) || dbData.decorInvoices.length === 0) {
+                            dbData.decorInvoices = localDecor;
+                        }
+                        if(localUsers.length > 0) dbData.users = localUsers;
+                        if(parsed.logo) dbData.logo = parsed.logo;
+                        if(parsed.companyName) dbData.companyName = parsed.companyName;
                     }
                 }
             } catch(e) {}
         }
 
-        // دالة جلب البيانات السحابية الحية عبر JSONP لتجاوز القيود الأمنية
-        function fetchDataFromCloud() {
+        function fetchDataFromCloud(showAlertOnDone = false) {
             const statusEl = document.getElementById('syncStatus');
+            const debugEl = document.getElementById('contractingDebugInfo');
             if(statusEl) statusEl.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري المزامنة...' : 'Syncing...');
+            setRefreshButtonLoading();
 
-            // إزالة أي عنصر script قديم إن وجد
             const oldScript = document.getElementById('jsonpScript');
             if(oldScript) oldScript.remove();
 
             window.handleCloudData = function(data) {
-                if(data && typeof data === 'object') {
-                    if(data.projects && Array.isArray(data.projects)) dbData.projects = data.projects;
-                    if(data.decorInvoices && Array.isArray(data.decorInvoices)) dbData.decorInvoices = data.decorInvoices;
-                    if(data.users && Array.isArray(data.users) && data.users.length > 0) dbData.users = data.users;
-                    if(data.logo) dbData.logo = data.logo;
-                    if(data.companyName) dbData.companyName = data.companyName;
+                try {
+                    if(data) {
+                        const parsedObj = typeof data === 'string' ? JSON.parse(data) : data;
+                        const cloudProjects = extractProjectsFromPayload(parsedObj);
+                        const cloudDecor = parseListSafe(parsedObj && parsedObj.decorInvoices);
+                        const cloudUsers = parseListSafe(parsedObj && parsedObj.users);
 
-                    localStorage.setItem('app_system_db', JSON.stringify(dbData));
+                        if(cloudProjects.length > 0) {
+                            dbData.projects = cloudProjects;
+                        }
+                        if(cloudDecor.length > 0) {
+                            dbData.decorInvoices = cloudDecor;
+                        }
+                        if(cloudUsers.length > 0) {
+                            dbData.users = cloudUsers;
+                        }
+                        if(parsedObj && parsedObj.logo) dbData.logo = parsedObj.logo;
+                        if(parsedObj && parsedObj.companyName) dbData.companyName = parsedObj.companyName;
+
+                        if (debugEl) {
+                            const keysList = parsedObj && typeof parsedObj === 'object' ? Object.keys(parsedObj).join(', ') : typeof parsedObj;
+                            debugEl.textContent = `حالة السحابة: تم استلام (${cloudProjects.length}) مشروع | المفاتيح المستلمة: [${keysList}]`;
+                        }
+
+                        localStorage.setItem('app_system_db', JSON.stringify(dbData));
+                    }
+                    if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل ومحدث' : 'Connected & Synced');
+                    filterProjects();
+                    renderDecorProjectsList();
+                    if (activeDecorProjectId) renderDecorProjectDetailsStats();
+                    renderLogo();
+                    renderCompanyTitles();
+                    populatePasswordUserSelect();
+                } catch(err) {
+                    if (debugEl) debugEl.textContent = `خطأ أثناء قراءة بيانات السحابة: ${err.message}`;
+                } finally {
+                    resetRefreshButtonState();
                 }
-                if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل ومحدث' : 'Connected & Synced');
-                renderProjects();
-                renderLogo();
             };
 
             const script = document.createElement('script');
@@ -703,6 +1011,10 @@
             script.src = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'callback=handleCloudData&_t=' + Date.now();
             script.onerror = function() {
                 if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل (محلي)' : 'Connected (Local)');
+                if (debugEl) debugEl.textContent = 'تعذر الاتصال المباشر برابط السكريبت، يتم عرض البيانات المحلية إن وجدت.';
+                filterProjects();
+                renderDecorProjectsList();
+                resetRefreshButtonState();
             };
             document.body.appendChild(script);
         }
@@ -723,8 +1035,21 @@
             const target = document.getElementById(pageId);
             if(target) target.classList.add('active');
             
-            if(pageId === 'contractingPage') renderProjects();
-            if(pageId === 'usersManagementPage') renderUsersList();
+            if(pageId === 'contractingPage') {
+                resetRefreshButtonState();
+                filterProjects();
+            }
+            if(pageId === 'decorPage') {
+                resetRefreshButtonState();
+                renderDecorProjectsList();
+            }
+            if(pageId === 'decorProjectDetailsPage') {
+                renderDecorProjectDetailsStats();
+            }
+            if(pageId === 'usersManagementPage') {
+                renderUsersList();
+                populatePasswordUserSelect();
+            }
             if(pageId === 'reportsPage') generateReports();
         }
 
@@ -733,23 +1058,31 @@
             const pInput = document.getElementById('loginPassword').value.trim();
 
             if(!uInput || !pInput) {
-                alert(currentLang === 'ar' ? 'يرجى إدخال اسم المستخدم وكلمة المرور' : 'Please enter username and password');
+                alert(currentLang === 'ar' ? 'يرجى إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور' : 'Please enter email/username and password');
                 return;
             }
 
+            const normalizedInput = uInput.toLowerCase();
             let matchedUser = null;
-            if(uInput === 'admin' && pInput === '123') {
-                matchedUser = { username: 'admin', role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } };
-            } else if(dbData && dbData.users && Array.isArray(dbData.users)) {
-                matchedUser = dbData.users.find(u => u.username === uInput && u.password === pInput);
+
+            if(dbData && dbData.users && Array.isArray(dbData.users)) {
+                matchedUser = dbData.users.find(u => {
+                    const matchUser = u.username && u.username.toLowerCase() === normalizedInput;
+                    const matchEmail = u.email && u.email.toLowerCase() === normalizedInput;
+                    return (matchUser || matchEmail) && u.password === pInput;
+                });
             }
 
-            if(matchedUser) {
-                currentUser = matchedUser;
-            } else {
-                currentUser = { username: uInput, role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } };
+            if(!matchedUser && normalizedInput === 'admin' && pInput === '123') {
+                matchedUser = { username: 'admin', email: '', password: '123', role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } };
             }
 
+            if(!matchedUser) {
+                alert(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة، تأكد من البريد الإلكتروني أو اسم المستخدم وكلمة المرور' : 'Invalid login credentials');
+                return;
+            }
+
+            currentUser = matchedUser;
             localStorage.setItem('app_user', currentUser.username);
             applyUserPermissions();
             showPage('mainPage');
@@ -768,16 +1101,63 @@
         function checkSession() {
             const savedUsername = localStorage.getItem('app_user');
             if (savedUsername) {
-                currentUser = { username: savedUsername, role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } };
-                if(dbData && dbData.users) {
-                    const found = dbData.users.find(u => u.username === savedUsername);
-                    if(found) currentUser = found;
+                const found = (dbData.users || []).find(u => u.username === savedUsername || (u.email && u.email.toLowerCase() === savedUsername.toLowerCase()));
+                if(found) {
+                    currentUser = found;
+                    applyUserPermissions();
+                    showPage('mainPage');
+                    return;
                 }
-                applyUserPermissions();
-                showPage('mainPage');
-            } else {
-                showPage('loginPage');
             }
+            showPage('loginPage');
+        }
+
+        function populatePasswordUserSelect() {
+            const select = document.getElementById('changePassTargetUser');
+            if (!select) return;
+            select.innerHTML = '';
+            (dbData.users || []).forEach(u => {
+                const option = document.createElement('option');
+                option.value = u.username;
+                option.textContent = u.email ? `${u.username} (${u.email})` : u.username;
+                if (currentUser && currentUser.username === u.username) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        }
+
+        function updateUserPassword() {
+            const select = document.getElementById('changePassTargetUser');
+            const newPassEl = document.getElementById('newAccountPassword');
+            const confirmPassEl = document.getElementById('confirmAccountPassword');
+            if (!select || !newPassEl || !confirmPassEl) return;
+
+            const targetUsername = select.value;
+            const newPass = newPassEl.value.trim();
+            const confirmPass = confirmPassEl.value.trim();
+
+            if (!newPass) {
+                alert(currentLang === 'ar' ? 'يرجى إدخال كلمة المرور الجديدة' : 'Please enter a new password');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                alert(currentLang === 'ar' ? 'كلمة المرور وتأكيدها غير متطابقين' : 'Passwords do not match');
+                return;
+            }
+
+            const userObj = (dbData.users || []).find(u => u.username === targetUsername);
+            if (!userObj) return;
+
+            userObj.password = newPass;
+            if (currentUser && currentUser.username === targetUsername) {
+                currentUser.password = newPass;
+            }
+
+            saveDataToDrive();
+            newPassEl.value = '';
+            confirmPassEl.value = '';
+            alert(currentLang === 'ar' ? 'تم تحديث كلمة المرور وحفظها بنجاح' : 'Password updated and saved successfully');
         }
 
         function applyUserPermissions() {
@@ -800,6 +1180,7 @@
 
             renderLogo();
             renderCompanyTitles();
+            populatePasswordUserSelect();
         }
 
         function saveCompanyName() {
@@ -874,6 +1255,259 @@
             }
         }
 
+        function openNewDecorModal() {
+            document.getElementById('modalDecClientName').value = '';
+            document.getElementById('modalDecCivilId').value = '';
+            document.getElementById('modalDecPhone').value = '';
+            document.getElementById('modalDecPaid').value = '0';
+            document.getElementById('modalDecNotes').value = '';
+        }
+
+        function saveNewDecorProjectFromModal() {
+            const clientName = document.getElementById('modalDecClientName').value.trim() || '-';
+            const civilId = document.getElementById('modalDecCivilId').value.trim();
+            const phone = document.getElementById('modalDecPhone').value.trim() || '-';
+            const paid = parseFloat(document.getElementById('modalDecPaid').value) || 0;
+            const notes = document.getElementById('modalDecNotes').value.trim() || '-';
+
+            if (!civilId) {
+                alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
+                return;
+            }
+
+            if (!dbData.decorInvoices) dbData.decorInvoices = [];
+            const newInvoice = {
+                id: Date.now(),
+                clientName,
+                civilId,
+                phone,
+                items: [],
+                total: 0,
+                paid,
+                notes,
+                date: new Date().toISOString()
+            };
+
+            dbData.decorInvoices.push(newInvoice);
+            saveDataToDrive();
+            renderDecorProjectsList();
+
+            const modalElement = document.getElementById('newDecorProjectModal');
+            if (modalElement) {
+                const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                if (modalInstance) modalInstance.hide();
+            }
+
+            openDecorProjectDetails(newInvoice.id);
+        }
+
+        function openDecorProjectDetails(id) {
+            activeDecorProjectId = id;
+            const project = (dbData.decorInvoices || []).find(d => d.id == id);
+            if (!project) return;
+
+            const titleEl = document.getElementById('currentDecorProjectTitle');
+            if (titleEl) {
+                titleEl.innerText = `مشروع ديكور: ${project.clientName || '-'} (الرقم المدني: ${project.civilId || '-'})`;
+            }
+            const paidInput = document.getElementById('decDetailPaidInput');
+            if (paidInput) paidInput.value = parseFloat(project.paid || 0);
+            const notesInput = document.getElementById('decDetailNotesInput');
+            if (notesInput) notesInput.value = project.notes && project.notes !== '-' ? project.notes : '';
+
+            renderDecorProjectDetailsStats();
+            showPage('decorProjectDetailsPage');
+        }
+
+        function filterDecorDetailItems() {
+            const searchInput = document.getElementById('searchDecorDetailItemInput');
+            renderDecorProjectDetailsStats(searchInput ? searchInput.value.toLowerCase() : '');
+        }
+
+        function renderDecorProjectDetailsStats(query = "") {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+
+            if (!Array.isArray(project.items)) project.items = [];
+            const totalGrand = project.items.reduce((sum, it) => sum + (parseFloat(it.total) || (parseFloat(it.qty || 0) * parseFloat(it.price || 0))), 0);
+            project.total = totalGrand;
+            const paidVal = parseFloat(project.paid || 0);
+            const remVal = totalGrand - paidVal;
+
+            document.getElementById('decDetailTotalVal').innerText = totalGrand + ' OMR';
+            document.getElementById('decDetailPaidVal').innerText = paidVal + ' OMR';
+            document.getElementById('decDetailRemainingVal').innerText = remVal + ' OMR';
+
+            const tbody = document.getElementById('decorDetailItemsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            let items = project.items;
+            if (query) {
+                items = items.filter(it => it.desc && it.desc.toLowerCase().includes(query));
+            }
+
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-muted py-3">لا توجد بنود أو مواد مضافة لهذا المشروع بعد.</td></tr>';
+                return;
+            }
+
+            items.forEach((it, idx) => {
+                const itemTotal = parseFloat(it.total) || (parseFloat(it.qty || 0) * parseFloat(it.price || 0));
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td class="text-start fw-bold">${it.desc}</td>
+                        <td>${it.qty}</td>
+                        <td>${it.price} OMR</td>
+                        <td class="fw-bold text-primary">${itemTotal} OMR</td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteDecorDetailItem(${it.id})"><i class="fas fa-trash"></i> حذف</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addDecorDetailItemFromModal() {
+            const desc = document.getElementById('detailItemDesc').value.trim();
+            const qty = parseFloat(document.getElementById('detailItemQty').value) || 0;
+            const price = parseFloat(document.getElementById('detailItemPrice').value) || 0;
+
+            if (!desc || qty <= 0 || price <= 0) {
+                alert(currentLang === 'ar' ? 'يرجى تعبئة اسم البند والكمية والسعر بشكل صحيح' : 'Please fill item description, quantity and price correctly');
+                return;
+            }
+
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+            if (!Array.isArray(project.items)) project.items = [];
+
+            const total = qty * price;
+            project.items.push({ id: Date.now(), desc, qty, price, total });
+            project.total = project.items.reduce((sum, it) => sum + parseFloat(it.total || 0), 0);
+
+            saveDataToDrive();
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+
+            document.getElementById('detailItemDesc').value = '';
+            document.getElementById('detailItemQty').value = '';
+            document.getElementById('detailItemPrice').value = '';
+
+            const modalElement = document.getElementById('addDecorDetailItemModal');
+            if (modalElement) {
+                const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                if (modalInstance) modalInstance.hide();
+            }
+        }
+
+        function deleteDecorDetailItem(itemId) {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project || !Array.isArray(project.items)) return;
+
+            project.items = project.items.filter(it => it.id != itemId);
+            project.total = project.items.reduce((sum, it) => sum + parseFloat(it.total || 0), 0);
+
+            saveDataToDrive();
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+        }
+
+        function saveDecorDetailPaid() {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+
+            const newPaid = parseFloat(document.getElementById('decDetailPaidInput').value) || 0;
+            project.paid = newPaid;
+            saveDataToDrive();
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+            alert(currentLang === 'ar' ? 'تم حفظ المبلغ المدفوع بنجاح' : 'Paid amount saved successfully');
+        }
+
+        function saveDecorDetailNotes() {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+
+            const newNotes = document.getElementById('decDetailNotesInput').value.trim() || '-';
+            project.notes = newNotes;
+            saveDataToDrive();
+            alert(currentLang === 'ar' ? 'تم حفظ الملاحظات بنجاح' : 'Notes saved successfully');
+        }
+
+        function loadDecorInvoiceToEditor(id) {
+            const found = (dbData.decorInvoices || []).find(d => d.id == id);
+            if (!found) return;
+
+            document.getElementById('activeDecorInvoiceId').value = found.id;
+            document.getElementById('decClientName').value = found.clientName && found.clientName !== '-' ? found.clientName : '';
+            document.getElementById('decCivilId').value = found.civilId || '';
+            document.getElementById('decClientPhone').value = found.phone && found.phone !== '-' ? found.phone : '';
+            document.getElementById('decPaid').value = found.paid || 0;
+            document.getElementById('decNotes').value = found.notes && found.notes !== '-' ? found.notes : '';
+            currentDecorItems = Array.isArray(found.items) ? found.items.slice() : [];
+
+            renderDecorItemsInputTable();
+            generateDecorInvoice(true);
+        }
+
+        function deleteDecorInvoice(id) {
+            if (!confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف فاتورة/مشروع الديكور هذا؟' : 'Are you sure you want to delete this decor project/invoice?')) return;
+            dbData.decorInvoices = (dbData.decorInvoices || []).filter(d => d.id != id);
+            if (document.getElementById('activeDecorInvoiceId').value == id) {
+                document.getElementById('activeDecorInvoiceId').value = '';
+                currentDecorItems = [];
+                renderDecorItemsInputTable();
+            }
+            if (activeDecorProjectId == id) activeDecorProjectId = null;
+            saveDataToDrive();
+            renderDecorProjectsList();
+        }
+
+        function renderDecorProjectsList(query = "") {
+            const list = document.getElementById('decorProjectsList');
+            if (!list) return;
+            list.innerHTML = '';
+
+            let filtered = dbData.decorInvoices || [];
+            if (query) {
+                filtered = filtered.filter(d =>
+                    (d.clientName && d.clientName.toLowerCase().includes(query)) ||
+                    (d.civilId && d.civilId.toLowerCase().includes(query)) ||
+                    (d.phone && d.phone.toLowerCase().includes(query))
+                );
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="col-12 text-center text-muted py-3">لا توجد مشاريع أو فواتير ديكور مسجلة.</div>';
+                return;
+            }
+
+            filtered.forEach(d => {
+                const totalVal = parseFloat(d.total || 0);
+                const paidVal = parseFloat(d.paid || 0);
+                const remVal = totalVal - paidVal;
+                list.innerHTML += `
+                    <div class="col-12 col-sm-6 col-xl-4">
+                        <div class="card card-custom p-3 shadow-sm h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold text-dark mb-0">${d.clientName || '-'}</h5>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteDecorInvoice(${d.id})" title="حذف"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${d.civilId || '-'}</strong> | الهاتف: ${d.phone || '-'}</p>
+                            <hr class="my-2">
+                            <p class="text-muted mb-1">الإجمالي: ${totalVal} OMR</p>
+                            <p class="text-success mb-1">المدفوع: ${paidVal} OMR</p>
+                            <p class="text-danger mb-3 fw-bold">المتبقي: ${remVal} OMR</p>
+                            <div class="d-flex gap-2 mt-auto">
+                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold" onclick="openDecorProjectDetails(${d.id})"><i class="fas fa-list-ul me-1"></i> التفاصيل والبنود</button>
+                                <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold" onclick="loadDecorInvoiceToEditor(${d.id})"><i class="fas fa-file-invoice me-1"></i> الفاتورة</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
         function addDecorItem() {
             const desc = document.getElementById('itemDesc').value.trim();
             const qty = parseFloat(document.getElementById('itemQty').value) || 0;
@@ -892,13 +1526,13 @@
             document.getElementById('itemPrice').value = '';
 
             renderDecorItemsInputTable();
-            generateDecorInvoice();
+            generateDecorInvoice(false);
         }
 
         function removeDecorItem(id) {
             currentDecorItems = currentDecorItems.filter(item => item.id !== id);
             renderDecorItemsInputTable();
-            generateDecorInvoice();
+            generateDecorInvoice(false);
         }
 
         function renderDecorItemsInputTable() {
@@ -919,15 +1553,18 @@
             });
         }
 
-        function generateDecorInvoice() {
+        function generateDecorInvoice(skipSave = false) {
             const clientName = document.getElementById('decClientName').value || '-';
             const civilId = document.getElementById('decCivilId').value.trim();
             const phone = document.getElementById('decClientPhone').value || '-';
             const paid = parseFloat(document.getElementById('decPaid').value) || 0;
             const notes = document.getElementById('decNotes').value || '-';
+            const activeId = document.getElementById('activeDecorInvoiceId').value;
 
             if(!civilId) {
-                alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
+                if (!skipSave) {
+                    alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
+                }
                 return;
             }
 
@@ -965,28 +1602,33 @@
             document.getElementById('viewPaid').innerText = paid + ' OMR';
             document.getElementById('viewRemaining').innerText = remaining + ' OMR';
 
-            if(!dbData.decorInvoices) dbData.decorInvoices = [];
-            dbData.decorInvoices.push({ id: Date.now(), clientName, civilId, phone, items: currentDecorItems, total: totalGrand, paid, date: new Date().toISOString() });
-            saveDataToDrive();
+            if (!skipSave) {
+                if(!dbData.decorInvoices) dbData.decorInvoices = [];
+                if (activeId) {
+                    const existing = dbData.decorInvoices.find(d => d.id == activeId);
+                    if (existing) {
+                        existing.clientName = clientName;
+                        existing.civilId = civilId;
+                        existing.phone = phone;
+                        existing.items = currentDecorItems.slice();
+                        existing.total = totalGrand;
+                        existing.paid = paid;
+                        existing.notes = notes;
+                    }
+                } else {
+                    const createdId = Date.now();
+                    document.getElementById('activeDecorInvoiceId').value = createdId;
+                    dbData.decorInvoices.push({ id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() });
+                }
+                saveDataToDrive();
+                renderDecorProjectsList(document.getElementById('searchDecorInput').value.toLowerCase());
+            }
         }
 
         function filterDecorInvoices() {
-            const query = document.getElementById('searchDecorInput').value.toLowerCase();
-            if(!query) return;
-            const found = (dbData.decorInvoices || []).find(d => 
-                (d.clientName && d.clientName.toLowerCase().includes(query)) ||
-                (d.civilId && d.civilId.toLowerCase().includes(query)) ||
-                (d.phone && d.phone.toLowerCase().includes(query))
-            );
-            if(found) {
-                document.getElementById('decClientName').value = found.clientName || '';
-                document.getElementById('decCivilId').value = found.civilId || '';
-                document.getElementById('decClientPhone').value = found.phone || '';
-                document.getElementById('decPaid').value = found.paid || 0;
-                currentDecorItems = found.items || [];
-                renderDecorItemsInputTable();
-                generateDecorInvoice();
-            }
+            const input = document.getElementById('searchDecorInput');
+            const query = input ? input.value.toLowerCase() : '';
+            renderDecorProjectsList(query);
         }
 
         function sendWhatsApp() {
@@ -1061,7 +1703,7 @@
 
             (dbData.projects || []).forEach(p => {
                 totalContractingVal += parseFloat(p.total || 0);
-                if(p.materials) {
+                if(Array.isArray(p.materials)) {
                     p.materials.forEach(m => {
                         let mDate = m.date ? new Date(m.date) : null;
                         let includeMat = true;
@@ -1097,15 +1739,16 @@
 
         function addNewUser() {
             const u = document.getElementById('newUsername').value.trim();
+            const em = document.getElementById('newUserEmail').value.trim();
             const p = document.getElementById('newPassword').value.trim();
             if(!u || !p) { alert('Please enter username and password'); return; }
 
-            if(dbData.users.find(item => item.username === u)) {
-                alert('Username already exists'); return;
+            if(dbData.users.find(item => item.username.toLowerCase() === u.toLowerCase() || (em && item.email && item.email.toLowerCase() === em.toLowerCase()))) {
+                alert('Username or email already exists'); return;
             }
 
             dbData.users.push({
-                username: u, password: p, role: 'user',
+                username: u, email: em, password: p, role: 'user',
                 perms: {
                     contracting: document.getElementById('permContracting').checked,
                     decor: document.getElementById('permDecor').checked,
@@ -1115,7 +1758,9 @@
             });
             saveDataToDrive();
             renderUsersList();
+            populatePasswordUserSelect();
             document.getElementById('newUsername').value = '';
+            document.getElementById('newUserEmail').value = '';
             document.getElementById('newPassword').value = '';
         }
 
@@ -1125,6 +1770,7 @@
                 dbData.users = dbData.users.filter(u => u.username !== username);
                 saveDataToDrive();
                 renderUsersList();
+                populatePasswordUserSelect();
             }
         }
 
@@ -1135,7 +1781,7 @@
             dbData.users.forEach(u => {
                 table.innerHTML += `
                     <tr>
-                        <td class="fw-bold">${u.username}</td>
+                        <td class="fw-bold">${u.username}${u.email ? `<div class="small text-muted fw-normal">${u.email}</div>` : ''}</td>
                         <td><span class="badge ${u.role === 'admin' ? 'bg-danger' : 'bg-secondary'}">${u.role}</span></td>
                         <td class="small">System Permissions</td>
                         <td>${u.role !== 'admin' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUser('${u.username}')">Delete</button>` : '-'}</td>
@@ -1154,38 +1800,45 @@
             if(!list) return;
             list.innerHTML = '';
 
-            let filtered = dbData.projects || [];
+            const sourceProjects = parseListSafe(dbData.projects);
+            dbData.projects = sourceProjects;
+
+            let filtered = sourceProjects;
             if(query) {
                 filtered = filtered.filter(p => 
-                    (p.name && p.name.toLowerCase().includes(query)) ||
-                    (p.civilId && p.civilId.toLowerCase().includes(query)) ||
-                    (p.phone && p.phone.toLowerCase().includes(query))
+                    (p && p.name && String(p.name).toLowerCase().includes(query)) ||
+                    (p && p.civilId && String(p.civilId).toLowerCase().includes(query)) ||
+                    (p && p.phone && String(p.phone).toLowerCase().includes(query))
                 );
             }
 
             if(filtered.length === 0) {
-                list.innerHTML = '<div class="text-center text-muted py-4">No projects recorded.</div>';
+                list.innerHTML = '<div class="col-12 text-center text-muted py-4">لا توجد مشاريع مقاولات مسجلة حالياً.</div>';
                 return;
             }
 
             filtered.forEach(p => {
-                let totalExp = p.materials ? p.materials.reduce((sum, m) => sum + m.cost, 0) : 0;
+                if (!p || typeof p !== 'object') return;
+                const pId = p.id || Date.now();
+                const pTotal = parseFloat(p.total || 0);
+                const mats = Array.isArray(p.materials) ? p.materials : [];
+                const totalExp = mats.reduce((sum, m) => sum + (parseFloat(m && m.cost ? m.cost : 0) || 0), 0);
                 list.innerHTML += `
-                    <div class="col-md-4 mb-3">
-                        <div class="card card-custom p-3 shadow-sm">
+                    <div class="col-12 col-sm-6 col-xl-4 mb-3">
+                        <div class="card card-custom p-3 shadow-sm h-100">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="fw-bold text-primary mb-0">${p.name}</h5>
+                                <h5 class="fw-bold text-primary mb-0">${p.name || '-'}</h5>
                                 <div class="d-flex gap-1">
-                                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="editProject(${p.id})" title="Edit"><i class="fas fa-edit"></i></button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteProject(${p.id})" title="Delete"><i class="fas fa-trash"></i></button>
+                                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="editProject(${pId})" title="تعديل"><i class="fas fa-edit"></i></button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteProject(${pId})" title="حذف"><i class="fas fa-trash"></i></button>
                                 </div>
                             </div>
-                            <p class="small text-muted mb-0">Civil ID: <strong class="text-dark">${p.civilId || '-'}</strong> | Phone: ${p.phone || '-'}</p>
+                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${p.civilId || '-'}</strong> | الهاتف: ${p.phone || '-'}</p>
                             <hr class="my-2">
-                            <p class="text-muted mb-1">Total: ${p.total} OMR</p>
-                            <p class="text-danger mb-1">Expenses: ${totalExp} OMR</p>
-                            <p class="text-success mb-3 fw-bold">Remaining: ${p.total - totalExp} OMR</p>
-                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="openProjectDetails(${p.id})">Open & Materials</button>
+                            <p class="text-muted mb-1">الإجمالي: ${pTotal} OMR</p>
+                            <p class="text-danger mb-1">المصروفات: ${totalExp} OMR</p>
+                            <p class="text-success mb-3 fw-bold">المتبقي: ${pTotal - totalExp} OMR</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto" onclick="openProjectDetails(${pId})">فتح المشروع والمواد</button>
                         </div>
                     </div>
                 `;
@@ -1193,7 +1846,7 @@
         }
 
         function openAddProjectModal() {
-            document.getElementById('projectModalTitle').innerText = 'New Contracting Project';
+            document.getElementById('projectModalTitle').innerText = 'مشروع مقاولات جديد';
             document.getElementById('editingProjectId').value = '';
             document.getElementById('pName').value = '';
             document.getElementById('pCivilId').value = '';
@@ -1202,9 +1855,9 @@
         }
 
         function editProject(id) {
-            const p = dbData.projects.find(item => item.id === id);
+            const p = dbData.projects.find(item => item.id == id);
             if(!p) return;
-            document.getElementById('projectModalTitle').innerText = 'Edit Project';
+            document.getElementById('projectModalTitle').innerText = 'تعديل المشروع';
             document.getElementById('editingProjectId').value = p.id;
             document.getElementById('pName').value = p.name || '';
             document.getElementById('pCivilId').value = p.civilId || '';
@@ -1226,7 +1879,7 @@
             const total = parseFloat(document.getElementById('pTotal').value);
             
             if(!name || !civilId || isNaN(total)) { 
-                alert('⚠️ Civil ID is required!'); 
+                alert('⚠️ يرجى تعبئة اسم المشروع والرقم المدني والقيمة الإجمالية!'); 
                 return; 
             }
 
@@ -1243,7 +1896,7 @@
             }
 
             saveDataToDrive();
-            renderProjects();
+            filterProjects();
             
             const modalElement = document.getElementById('newProjectModal');
             if(modalElement) {
@@ -1253,18 +1906,18 @@
         }
 
         function deleteProject(id) {
-            if(confirm('Are you sure to delete this project?')) {
-                dbData.projects = dbData.projects.filter(item => item.id !== id);
+            if(confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
+                dbData.projects = dbData.projects.filter(item => item.id != id);
                 saveDataToDrive();
-                renderProjects();
+                filterProjects();
             }
         }
 
         function openProjectDetails(id) {
             activeProjectId = id;
-            const project = dbData.projects.find(p => p.id === id);
+            const project = dbData.projects.find(p => p.id == id);
             if(project) {
-                document.getElementById('currentProjectTitle').innerText = `Project: ${project.name} (Civil ID: ${project.civilId || '-'})`;
+                document.getElementById('currentProjectTitle').innerText = `المشروع: ${project.name} (الرقم المدني: ${project.civilId || '-'})`;
             }
             renderProjectStats();
             showPage('projectDetailsPage');
@@ -1276,19 +1929,21 @@
         }
 
         function renderProjectStats(query = "") {
-            const project = dbData.projects.find(p => p.id === activeProjectId);
+            const project = dbData.projects.find(p => p.id == activeProjectId);
             if(!project) return;
 
-            let totalExp = project.materials ? project.materials.reduce((sum, m) => sum + m.cost, 0) : 0;
-            document.getElementById('projTotalCostVal').innerText = project.total + ' OMR';
+            const pTotal = parseFloat(project.total || 0);
+            const matsList = Array.isArray(project.materials) ? project.materials : [];
+            let totalExp = matsList.reduce((sum, m) => sum + (parseFloat(m.cost || 0) || 0), 0);
+            document.getElementById('projTotalCostVal').innerText = pTotal + ' OMR';
             document.getElementById('projTotalExpenses').innerText = totalExp + ' OMR';
-            document.getElementById('projRemainingCost').innerText = (project.total - totalExp) + ' OMR';
+            document.getElementById('projRemainingCost').innerText = (pTotal - totalExp) + ' OMR';
 
             const table = document.getElementById('materialsTableBody');
             if(!table) return;
             table.innerHTML = '';
-            let mats = project.materials || [];
-            if(query) mats = mats.filter(m => m.name.toLowerCase().includes(query));
+            let mats = matsList;
+            if(query) mats = mats.filter(m => m.name && m.name.toLowerCase().includes(query));
 
             mats.forEach((m, idx) => {
                 table.innerHTML += `
@@ -1297,7 +1952,7 @@
                         <td>${m.name}</td>
                         <td>${m.cost} OMR</td>
                         <td>${m.date}</td>
-                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">Delete</button></td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">حذف</button></td>
                     </tr>
                 `;
             });
@@ -1307,13 +1962,15 @@
             const name = document.getElementById('mName').value.trim();
             const cost = parseFloat(document.getElementById('mCost').value) || 0;
             const date = document.getElementById('mDate').value;
-            if(!name || isNaN(cost) || !date) { alert('Please fill material details'); return; }
+            if(!name || isNaN(cost) || !date) { alert('يرجى تعبئة بيانات المادة'); return; }
 
-            const project = dbData.projects.find(p => p.id === activeProjectId);
-            if(!project.materials) project.materials = [];
+            const project = dbData.projects.find(p => p.id == activeProjectId);
+            if(!project) return;
+            if(!Array.isArray(project.materials)) project.materials = [];
             project.materials.push({ id: Date.now(), name, cost, date });
             saveDataToDrive();
             renderProjectStats();
+            filterProjects();
             
             const modalElement = document.getElementById('addMaterialModal');
             if(modalElement) {
@@ -1323,11 +1980,12 @@
         }
 
         function deleteMaterial(mId) {
-            const project = dbData.projects.find(p => p.id === activeProjectId);
-            if(project) {
-                project.materials = project.materials.filter(m => m.id !== mId);
+            const project = dbData.projects.find(p => p.id == activeProjectId);
+            if(project && Array.isArray(project.materials)) {
+                project.materials = project.materials.filter(m => m.id != mId);
                 saveDataToDrive();
                 renderProjectStats();
+                filterProjects();
             }
         }
     </script>
