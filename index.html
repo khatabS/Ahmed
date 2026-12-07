@@ -303,6 +303,7 @@
                 </div>
             </div>
             <div class="row g-3" id="projectsList"></div>
+            <div class="mt-3 small text-muted" id="contractingDebugInfo"></div>
         </div>
     </div>
 
@@ -602,7 +603,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
-        const CURRENT_APP_VERSION = "5.3-FIX-CONTRACTING-PROJECTS"; 
+        const CURRENT_APP_VERSION = "5.4-DEEP-EXTRACT"; 
         
         let currentLang = localStorage.getItem('app_lang') || 'ar';
 
@@ -899,8 +900,35 @@
             if (typeof val === 'string' && val.trim()) {
                 try {
                     const parsed = JSON.parse(val);
-                    return Array.isArray(parsed) ? parsed : [];
+                    if (Array.isArray(parsed)) return parsed;
+                    if (parsed && typeof parsed === 'object') {
+                        if (Array.isArray(parsed.projects)) return parsed.projects;
+                    }
                 } catch(e) { return []; }
+            }
+            return [];
+        }
+
+        function extractProjectsFromPayload(payload) {
+            if (!payload) return [];
+            if (typeof payload === 'string') {
+                try { payload = JSON.parse(payload); } catch(e) { return []; }
+            }
+            if (Array.isArray(payload)) return payload;
+            if (typeof payload === 'object') {
+                const candidateKeys = ['projects', 'contractingProjects', 'buildingProjects', 'data', 'dbData', 'payload'];
+                for (let i = 0; i < candidateKeys.length; i++) {
+                    const key = candidateKeys[i];
+                    if (payload[key] !== undefined) {
+                        if (Array.isArray(payload[key])) {
+                            const looksLikeProjects = payload[key].some(item => item && typeof item === 'object' && ('name' in item || 'total' in item || 'civilId' in item));
+                            if (looksLikeProjects || key !== 'data') return payload[key];
+                        } else if (typeof payload[key] === 'object' || typeof payload[key] === 'string') {
+                            const nested = extractProjectsFromPayload(payload[key]);
+                            if (nested.length > 0) return nested;
+                        }
+                    }
+                }
             }
             return [];
         }
@@ -911,7 +939,7 @@
                 if (localSaved) {
                     const parsed = JSON.parse(localSaved);
                     if(parsed && typeof parsed === 'object') {
-                        const localProjects = parseListSafe(parsed.projects);
+                        const localProjects = extractProjectsFromPayload(parsed);
                         const localDecor = parseListSafe(parsed.decorInvoices);
                         const localUsers = parseListSafe(parsed.users);
                         if(localProjects.length > 0 || !Array.isArray(dbData.projects) || dbData.projects.length === 0) {
@@ -930,6 +958,7 @@
 
         function fetchDataFromCloud(showAlertOnDone = false) {
             const statusEl = document.getElementById('syncStatus');
+            const debugEl = document.getElementById('contractingDebugInfo');
             if(statusEl) statusEl.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري المزامنة...' : 'Syncing...');
             setRefreshButtonLoading();
 
@@ -938,10 +967,11 @@
 
             window.handleCloudData = function(data) {
                 try {
-                    if(data && typeof data === 'object') {
-                        const cloudProjects = parseListSafe(data.projects);
-                        const cloudDecor = parseListSafe(data.decorInvoices);
-                        const cloudUsers = parseListSafe(data.users);
+                    if(data) {
+                        const parsedObj = typeof data === 'string' ? JSON.parse(data) : data;
+                        const cloudProjects = extractProjectsFromPayload(parsedObj);
+                        const cloudDecor = parseListSafe(parsedObj && parsedObj.decorInvoices);
+                        const cloudUsers = parseListSafe(parsedObj && parsedObj.users);
 
                         if(cloudProjects.length > 0) {
                             dbData.projects = cloudProjects;
@@ -952,8 +982,13 @@
                         if(cloudUsers.length > 0) {
                             dbData.users = cloudUsers;
                         }
-                        if(data.logo) dbData.logo = data.logo;
-                        if(data.companyName) dbData.companyName = data.companyName;
+                        if(parsedObj && parsedObj.logo) dbData.logo = parsedObj.logo;
+                        if(parsedObj && parsedObj.companyName) dbData.companyName = parsedObj.companyName;
+
+                        if (debugEl) {
+                            const keysList = parsedObj && typeof parsedObj === 'object' ? Object.keys(parsedObj).join(', ') : typeof parsedObj;
+                            debugEl.textContent = `حالة السحابة: تم استلام (${cloudProjects.length}) مشروع | المفاتيح المستلمة: [${keysList}]`;
+                        }
 
                         localStorage.setItem('app_system_db', JSON.stringify(dbData));
                     }
@@ -964,6 +999,8 @@
                     renderLogo();
                     renderCompanyTitles();
                     populatePasswordUserSelect();
+                } catch(err) {
+                    if (debugEl) debugEl.textContent = `خطأ أثناء قراءة بيانات السحابة: ${err.message}`;
                 } finally {
                     resetRefreshButtonState();
                 }
@@ -974,6 +1011,7 @@
             script.src = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'callback=handleCloudData&_t=' + Date.now();
             script.onerror = function() {
                 if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل (محلي)' : 'Connected (Local)');
+                if (debugEl) debugEl.textContent = 'تعذر الاتصال المباشر برابط السكريبت، يتم عرض البيانات المحلية إن وجدت.';
                 filterProjects();
                 renderDecorProjectsList();
                 resetRefreshButtonState();
