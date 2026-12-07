@@ -476,7 +476,7 @@
         </div>
     </div>
 
-    <!-- 8. صفحة تفاصيل مشروع الديكور (مطابقة لصفحة تفاصيل المقاولات) -->
+    <!-- 8. صفحة تفاصيل مشروع الديكور -->
     <div id="decorProjectDetailsPage" class="page">
         <nav class="navbar navbar-dark bg-secondary mb-4">
             <div class="container">
@@ -602,7 +602,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
-        const CURRENT_APP_VERSION = "5.2-DECOR-DETAILS"; 
+        const CURRENT_APP_VERSION = "5.3-FIX-CONTRACTING-PROJECTS"; 
         
         let currentLang = localStorage.getItem('app_lang') || 'ar';
 
@@ -742,6 +742,8 @@
                 refreshProjectsBtn.disabled = false;
                 refreshProjectsBtn.classList.remove('disabled', 'is-loading');
                 refreshProjectsBtn.onclick = function() {
+                    initLocalData();
+                    filterProjects();
                     resetRefreshButtonState();
                     fetchDataFromCloud(true);
                 };
@@ -752,6 +754,8 @@
                 refreshDecorBtn.disabled = false;
                 refreshDecorBtn.classList.remove('disabled', 'is-loading');
                 refreshDecorBtn.onclick = function() {
+                    initLocalData();
+                    renderDecorProjectsList();
                     resetRefreshButtonState();
                     fetchDataFromCloud(true);
                 };
@@ -794,6 +798,7 @@
             if(sendWhatsAppBtn) sendWhatsAppBtn.onclick = sendWhatsApp;
 
             checkSession();
+            renderProjects();
             fetchDataFromCloud(false);
         });
 
@@ -831,6 +836,7 @@
             localStorage.setItem('app_lang', currentLang);
             applyLanguage(currentLang);
             resetRefreshButtonState();
+            filterProjects();
             renderDecorProjectsList();
         }
 
@@ -870,9 +876,9 @@
                     if(existing) {
                         oldLogo = existing.logo || "";
                         oldName = existing.companyName || "منارة وادي العين";
-                        oldUsers = existing.users || [];
-                        oldProjects = existing.projects || [];
-                        oldDecor = existing.decorInvoices || [];
+                        oldUsers = Array.isArray(existing.users) ? existing.users : [];
+                        oldProjects = Array.isArray(existing.projects) ? existing.projects : [];
+                        oldDecor = Array.isArray(existing.decorInvoices) ? existing.decorInvoices : [];
                     }
                 } catch(e) {}
 
@@ -888,17 +894,35 @@
             }
         }
 
+        function parseListSafe(val) {
+            if (Array.isArray(val)) return val;
+            if (typeof val === 'string' && val.trim()) {
+                try {
+                    const parsed = JSON.parse(val);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch(e) { return []; }
+            }
+            return [];
+        }
+
         function initLocalData() {
             try {
                 const localSaved = localStorage.getItem('app_system_db');
                 if (localSaved) {
                     const parsed = JSON.parse(localSaved);
                     if(parsed && typeof parsed === 'object') {
-                        if(parsed.projects && Array.isArray(parsed.projects)) dbData.projects = parsed.projects;
-                        if(parsed.decorInvoices && Array.isArray(parsed.decorInvoices)) dbData.decorInvoices = parsed.decorInvoices;
-                        if(parsed.users && Array.isArray(parsed.users) && parsed.users.length > 0) dbData.users = parsed.users;
-                        dbData.logo = parsed.logo || "";
-                        dbData.companyName = parsed.companyName || "منارة وادي العين";
+                        const localProjects = parseListSafe(parsed.projects);
+                        const localDecor = parseListSafe(parsed.decorInvoices);
+                        const localUsers = parseListSafe(parsed.users);
+                        if(localProjects.length > 0 || !Array.isArray(dbData.projects) || dbData.projects.length === 0) {
+                            dbData.projects = localProjects;
+                        }
+                        if(localDecor.length > 0 || !Array.isArray(dbData.decorInvoices) || dbData.decorInvoices.length === 0) {
+                            dbData.decorInvoices = localDecor;
+                        }
+                        if(localUsers.length > 0) dbData.users = localUsers;
+                        if(parsed.logo) dbData.logo = parsed.logo;
+                        if(parsed.companyName) dbData.companyName = parsed.companyName;
                     }
                 }
             } catch(e) {}
@@ -915,9 +939,19 @@
             window.handleCloudData = function(data) {
                 try {
                     if(data && typeof data === 'object') {
-                        if(data.projects && Array.isArray(data.projects)) dbData.projects = data.projects;
-                        if(data.decorInvoices && Array.isArray(data.decorInvoices)) dbData.decorInvoices = data.decorInvoices;
-                        if(data.users && Array.isArray(data.users) && data.users.length > 0) dbData.users = data.users;
+                        const cloudProjects = parseListSafe(data.projects);
+                        const cloudDecor = parseListSafe(data.decorInvoices);
+                        const cloudUsers = parseListSafe(data.users);
+
+                        if(cloudProjects.length > 0) {
+                            dbData.projects = cloudProjects;
+                        }
+                        if(cloudDecor.length > 0) {
+                            dbData.decorInvoices = cloudDecor;
+                        }
+                        if(cloudUsers.length > 0) {
+                            dbData.users = cloudUsers;
+                        }
                         if(data.logo) dbData.logo = data.logo;
                         if(data.companyName) dbData.companyName = data.companyName;
 
@@ -965,7 +999,7 @@
             
             if(pageId === 'contractingPage') {
                 resetRefreshButtonState();
-                renderProjects();
+                filterProjects();
             }
             if(pageId === 'decorPage') {
                 resetRefreshButtonState();
@@ -1183,9 +1217,6 @@
             }
         }
 
-        /* =========================================================
-           وظائف مشاريع الديكور وصفحة تفاصيل مشروع الديكور
-        ========================================================= */
         function openNewDecorModal() {
             document.getElementById('modalDecClientName').value = '';
             document.getElementById('modalDecCivilId').value = '';
@@ -1634,7 +1665,7 @@
 
             (dbData.projects || []).forEach(p => {
                 totalContractingVal += parseFloat(p.total || 0);
-                if(p.materials) {
+                if(Array.isArray(p.materials)) {
                     p.materials.forEach(m => {
                         let mDate = m.date ? new Date(m.date) : null;
                         let includeMat = true;
@@ -1731,38 +1762,45 @@
             if(!list) return;
             list.innerHTML = '';
 
-            let filtered = dbData.projects || [];
+            const sourceProjects = parseListSafe(dbData.projects);
+            dbData.projects = sourceProjects;
+
+            let filtered = sourceProjects;
             if(query) {
                 filtered = filtered.filter(p => 
-                    (p.name && p.name.toLowerCase().includes(query)) ||
-                    (p.civilId && p.civilId.toLowerCase().includes(query)) ||
-                    (p.phone && p.phone.toLowerCase().includes(query))
+                    (p && p.name && String(p.name).toLowerCase().includes(query)) ||
+                    (p && p.civilId && String(p.civilId).toLowerCase().includes(query)) ||
+                    (p && p.phone && String(p.phone).toLowerCase().includes(query))
                 );
             }
 
             if(filtered.length === 0) {
-                list.innerHTML = '<div class="text-center text-muted py-4">No projects recorded.</div>';
+                list.innerHTML = '<div class="col-12 text-center text-muted py-4">لا توجد مشاريع مقاولات مسجلة حالياً.</div>';
                 return;
             }
 
             filtered.forEach(p => {
-                let totalExp = p.materials ? p.materials.reduce((sum, m) => sum + m.cost, 0) : 0;
+                if (!p || typeof p !== 'object') return;
+                const pId = p.id || Date.now();
+                const pTotal = parseFloat(p.total || 0);
+                const mats = Array.isArray(p.materials) ? p.materials : [];
+                const totalExp = mats.reduce((sum, m) => sum + (parseFloat(m && m.cost ? m.cost : 0) || 0), 0);
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4 mb-3">
                         <div class="card card-custom p-3 shadow-sm h-100">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="fw-bold text-primary mb-0">${p.name}</h5>
+                                <h5 class="fw-bold text-primary mb-0">${p.name || '-'}</h5>
                                 <div class="d-flex gap-1">
-                                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="editProject(${p.id})" title="Edit"><i class="fas fa-edit"></i></button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteProject(${p.id})" title="Delete"><i class="fas fa-trash"></i></button>
+                                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="editProject(${pId})" title="تعديل"><i class="fas fa-edit"></i></button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteProject(${pId})" title="حذف"><i class="fas fa-trash"></i></button>
                                 </div>
                             </div>
-                            <p class="small text-muted mb-0">Civil ID: <strong class="text-dark">${p.civilId || '-'}</strong> | Phone: ${p.phone || '-'}</p>
+                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${p.civilId || '-'}</strong> | الهاتف: ${p.phone || '-'}</p>
                             <hr class="my-2">
-                            <p class="text-muted mb-1">Total: ${p.total} OMR</p>
-                            <p class="text-danger mb-1">Expenses: ${totalExp} OMR</p>
-                            <p class="text-success mb-3 fw-bold">Remaining: ${p.total - totalExp} OMR</p>
-                            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto" onclick="openProjectDetails(${p.id})">Open & Materials</button>
+                            <p class="text-muted mb-1">الإجمالي: ${pTotal} OMR</p>
+                            <p class="text-danger mb-1">المصروفات: ${totalExp} OMR</p>
+                            <p class="text-success mb-3 fw-bold">المتبقي: ${pTotal - totalExp} OMR</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto" onclick="openProjectDetails(${pId})">فتح المشروع والمواد</button>
                         </div>
                     </div>
                 `;
@@ -1770,7 +1808,7 @@
         }
 
         function openAddProjectModal() {
-            document.getElementById('projectModalTitle').innerText = 'New Contracting Project';
+            document.getElementById('projectModalTitle').innerText = 'مشروع مقاولات جديد';
             document.getElementById('editingProjectId').value = '';
             document.getElementById('pName').value = '';
             document.getElementById('pCivilId').value = '';
@@ -1779,9 +1817,9 @@
         }
 
         function editProject(id) {
-            const p = dbData.projects.find(item => item.id === id);
+            const p = dbData.projects.find(item => item.id == id);
             if(!p) return;
-            document.getElementById('projectModalTitle').innerText = 'Edit Project';
+            document.getElementById('projectModalTitle').innerText = 'تعديل المشروع';
             document.getElementById('editingProjectId').value = p.id;
             document.getElementById('pName').value = p.name || '';
             document.getElementById('pCivilId').value = p.civilId || '';
@@ -1803,7 +1841,7 @@
             const total = parseFloat(document.getElementById('pTotal').value);
             
             if(!name || !civilId || isNaN(total)) { 
-                alert('⚠️ Civil ID is required!'); 
+                alert('⚠️ يرجى تعبئة اسم المشروع والرقم المدني والقيمة الإجمالية!'); 
                 return; 
             }
 
@@ -1820,7 +1858,7 @@
             }
 
             saveDataToDrive();
-            renderProjects();
+            filterProjects();
             
             const modalElement = document.getElementById('newProjectModal');
             if(modalElement) {
@@ -1830,18 +1868,18 @@
         }
 
         function deleteProject(id) {
-            if(confirm('Are you sure to delete this project?')) {
-                dbData.projects = dbData.projects.filter(item => item.id !== id);
+            if(confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
+                dbData.projects = dbData.projects.filter(item => item.id != id);
                 saveDataToDrive();
-                renderProjects();
+                filterProjects();
             }
         }
 
         function openProjectDetails(id) {
             activeProjectId = id;
-            const project = dbData.projects.find(p => p.id === id);
+            const project = dbData.projects.find(p => p.id == id);
             if(project) {
-                document.getElementById('currentProjectTitle').innerText = `Project: ${project.name} (Civil ID: ${project.civilId || '-'})`;
+                document.getElementById('currentProjectTitle').innerText = `المشروع: ${project.name} (الرقم المدني: ${project.civilId || '-'})`;
             }
             renderProjectStats();
             showPage('projectDetailsPage');
@@ -1853,19 +1891,21 @@
         }
 
         function renderProjectStats(query = "") {
-            const project = dbData.projects.find(p => p.id === activeProjectId);
+            const project = dbData.projects.find(p => p.id == activeProjectId);
             if(!project) return;
 
-            let totalExp = project.materials ? project.materials.reduce((sum, m) => sum + m.cost, 0) : 0;
-            document.getElementById('projTotalCostVal').innerText = project.total + ' OMR';
+            const pTotal = parseFloat(project.total || 0);
+            const matsList = Array.isArray(project.materials) ? project.materials : [];
+            let totalExp = matsList.reduce((sum, m) => sum + (parseFloat(m.cost || 0) || 0), 0);
+            document.getElementById('projTotalCostVal').innerText = pTotal + ' OMR';
             document.getElementById('projTotalExpenses').innerText = totalExp + ' OMR';
-            document.getElementById('projRemainingCost').innerText = (project.total - totalExp) + ' OMR';
+            document.getElementById('projRemainingCost').innerText = (pTotal - totalExp) + ' OMR';
 
             const table = document.getElementById('materialsTableBody');
             if(!table) return;
             table.innerHTML = '';
-            let mats = project.materials || [];
-            if(query) mats = mats.filter(m => m.name.toLowerCase().includes(query));
+            let mats = matsList;
+            if(query) mats = mats.filter(m => m.name && m.name.toLowerCase().includes(query));
 
             mats.forEach((m, idx) => {
                 table.innerHTML += `
@@ -1874,7 +1914,7 @@
                         <td>${m.name}</td>
                         <td>${m.cost} OMR</td>
                         <td>${m.date}</td>
-                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">Delete</button></td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">حذف</button></td>
                     </tr>
                 `;
             });
@@ -1884,13 +1924,15 @@
             const name = document.getElementById('mName').value.trim();
             const cost = parseFloat(document.getElementById('mCost').value) || 0;
             const date = document.getElementById('mDate').value;
-            if(!name || isNaN(cost) || !date) { alert('Please fill material details'); return; }
+            if(!name || isNaN(cost) || !date) { alert('يرجى تعبئة بيانات المادة'); return; }
 
-            const project = dbData.projects.find(p => p.id === activeProjectId);
-            if(!project.materials) project.materials = [];
+            const project = dbData.projects.find(p => p.id == activeProjectId);
+            if(!project) return;
+            if(!Array.isArray(project.materials)) project.materials = [];
             project.materials.push({ id: Date.now(), name, cost, date });
             saveDataToDrive();
             renderProjectStats();
+            filterProjects();
             
             const modalElement = document.getElementById('addMaterialModal');
             if(modalElement) {
@@ -1900,11 +1942,12 @@
         }
 
         function deleteMaterial(mId) {
-            const project = dbData.projects.find(p => p.id === activeProjectId);
-            if(project) {
-                project.materials = project.materials.filter(m => m.id !== mId);
+            const project = dbData.projects.find(p => p.id == activeProjectId);
+            if(project && Array.isArray(project.materials)) {
+                project.materials = project.materials.filter(m => m.id != mId);
                 saveDataToDrive();
                 renderProjectStats();
+                filterProjects();
             }
         }
     </script>
