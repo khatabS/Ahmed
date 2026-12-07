@@ -29,8 +29,8 @@
         .company-logo { max-height: 48px; object-fit: contain; }
         .stat-card { border-right: 4px solid #0d6efd; border-radius: 8px; background: white; padding: 15px; }
 
-        #refreshProjectsBtn { pointer-events: auto !important; opacity: 1 !important; }
-        #refreshProjectsBtn.is-loading { opacity: 0.8 !important; }
+        #refreshProjectsBtn, #refreshDecorBtn { pointer-events: auto !important; opacity: 1 !important; }
+        #refreshProjectsBtn.is-loading, #refreshDecorBtn.is-loading { opacity: 0.8 !important; }
 
         .invoice-letterhead {
             border-bottom: 2px solid #a98467;
@@ -41,7 +41,6 @@
         .invoice-letterhead p { margin: 0; font-size: 0.85rem; color: #555; }
         .invoice-dynamic-logo { max-height: 60px; object-fit: contain; }
 
-        /* هواتف صغيرة ومتوسطة */
         @media (max-width: 575.98px) {
             body { font-size: 0.92rem; }
             .section-btn { min-height: 130px; font-size: 1.1rem; }
@@ -49,13 +48,11 @@
             .navbar .container { gap: 8px; }
         }
 
-        /* أجهزة لوحية وآيباد */
         @media (min-width: 768px) and (max-width: 1199.98px) {
             .container { max-width: 96%; }
             .section-btn { min-height: 185px; font-size: 1.35rem; }
         }
 
-        /* شاشات كبيرة وتلفزيون */
         @media (min-width: 1600px) {
             body { font-size: 1.18rem; }
             .container { max-width: 1560px; }
@@ -350,18 +347,31 @@
             </div>
         </nav>
         <div class="container">
-            <div class="row mb-3 no-print">
-                <div class="col-12 col-md-8 col-lg-6 mx-auto">
-                    <input type="text" id="searchDecorInput" class="form-control" placeholder="🔍 بحث عن عميل سابق (بالاسم، الرقم المدني، أو رقم الهاتف)..." onkeyup="filterDecorInvoices()">
+            <!-- شريط قائمة مشاريع الديكور وإضافة فاتورة -->
+            <div class="row align-items-center mb-3 g-2 no-print">
+                <div class="col-12 col-md-3"><h4 class="mb-0">قائمة مشاريع الديكور</h4></div>
+                <div class="col-12 col-md-5">
+                    <input type="text" id="searchDecorInput" class="form-control form-control-sm" placeholder="🔍 بحث في مشاريع الديكور (بالاسم، الرقم المدني، أو الهاتف)..." onkeyup="filterDecorInvoices()">
+                </div>
+                <div class="col-12 col-md-4 text-end d-flex flex-wrap gap-2 justify-content-md-end">
+                    <button type="button" class="btn btn-outline-dark btn-sm" id="refreshDecorBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
+                    <button type="button" class="btn btn-success btn-sm" id="openNewDecorInvoiceBtn" data-bs-toggle="modal" data-bs-target="#newDecorProjectModal" onclick="openNewDecorModal()"><i class="fas fa-plus me-1"></i> إضافة فاتورة</button>
                 </div>
             </div>
 
+            <!-- قائمة مشاريع الديكور المسجلة -->
+            <div class="row g-3 mb-4 no-print" id="decorProjectsList"></div>
+
+            <hr class="my-4 no-print">
+
+            <!-- نموذج الفاتورة وتفاصيل البنود -->
             <div class="row g-4">
                 <div class="col-12 col-lg-5 mb-4 no-print">
                     <div class="card card-custom p-4">
                         <h5 class="fw-bold mb-3"><i class="fas fa-file-invoice me-2"></i>تفاصيل فاتورة الديكور</h5>
+                        <input type="hidden" id="activeDecorInvoiceId">
                         
-                        <div class="mb-2"><label class="form-label small fw-bold">اسم العميل</label><input type="text" class="form-control form-control-sm" id="decClientName"></div>
+                        <div class="mb-2"><label class="form-label small fw-bold">اسم العميل / المشروع</label><input type="text" class="form-control form-control-sm" id="decClientName"></div>
                         <div class="mb-2"><label class="form-label small fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control form-control-sm border-danger" id="decCivilId" placeholder="أدخل الرقم المدني إجبارياً"></div>
                         <div class="mb-2"><label class="form-label small fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control form-control-sm" id="decClientPhone" placeholder="96899000000"></div>
                         <div class="mb-3"><label class="form-label small fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control form-control-sm" id="decPaid" value="0"></div>
@@ -469,6 +479,22 @@
     </div>
 
     <!-- Modals -->
+    <div class="modal fade" id="newDecorProjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">إضافة فاتورة / مشروع ديكور جديد</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">اسم العميل / المشروع</label><input type="text" class="form-control" id="modalDecClientName" placeholder="أدخل اسم العميل أو مشروع الديكور" required></div>
+                    <div class="mb-3"><label class="form-label fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control border-danger" id="modalDecCivilId" placeholder="أدخل الرقم المدني إجبارياً" required></div>
+                    <div class="mb-3"><label class="form-label fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control" id="modalDecPhone" placeholder="96899000000"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control" id="modalDecPaid" value="0"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">ملاحظات وشروط</label><textarea class="form-control" id="modalDecNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
+                    <button type="button" class="btn btn-success w-100 fw-bold" id="saveNewDecorProjectBtn"><i class="fas fa-save me-1"></i> حفظ وإضافة للقائمة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="newProjectModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -503,7 +529,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
-        const CURRENT_APP_VERSION = "5.0-FULL-UPGRADE"; 
+        const CURRENT_APP_VERSION = "5.1-DECOR-PROJECTS"; 
         
         let currentLang = localStorage.getItem('app_lang') || 'ar';
 
@@ -632,6 +658,19 @@
                 };
             }
 
+            const refreshDecorBtn = document.getElementById('refreshDecorBtn');
+            if(refreshDecorBtn) {
+                refreshDecorBtn.disabled = false;
+                refreshDecorBtn.classList.remove('disabled', 'is-loading');
+                refreshDecorBtn.onclick = function() {
+                    resetRefreshButtonState();
+                    fetchDataFromCloud(true);
+                };
+            }
+
+            const saveNewDecorProjectBtn = document.getElementById('saveNewDecorProjectBtn');
+            if(saveNewDecorProjectBtn) saveNewDecorProjectBtn.onclick = saveNewDecorProjectFromModal;
+
             const saveProjectBtn = document.getElementById('saveProjectBtn');
             if(saveProjectBtn) saveProjectBtn.onclick = saveProject;
 
@@ -645,10 +684,10 @@
             if(addDecorItemBtn) addDecorItemBtn.onclick = addDecorItem;
 
             const updateDecorInvoiceBtn = document.getElementById('updateDecorInvoiceBtn');
-            if(updateDecorInvoiceBtn) updateDecorInvoiceBtn.onclick = generateDecorInvoice;
+            if(updateDecorInvoiceBtn) updateDecorInvoiceBtn.onclick = () => generateDecorInvoice(false);
 
             const decPaid = document.getElementById('decPaid');
-            if(decPaid) decPaid.oninput = generateDecorInvoice;
+            if(decPaid) decPaid.oninput = () => generateDecorInvoice(false);
 
             const sendWhatsAppBtn = document.getElementById('sendWhatsAppBtn');
             if(sendWhatsAppBtn) sendWhatsAppBtn.onclick = sendWhatsApp;
@@ -658,11 +697,13 @@
         });
 
         function resetRefreshButtonState() {
-            const btn = document.getElementById('refreshProjectsBtn');
-            if (!btn) return;
-            btn.disabled = false;
-            btn.classList.remove('disabled', 'is-loading');
-            btn.innerHTML = '<i class="fas fa-sync me-1"></i> ' + (currentLang === 'ar' ? 'تحديث' : 'Refresh');
+            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = false;
+                btn.classList.remove('disabled', 'is-loading');
+                btn.innerHTML = '<i class="fas fa-sync me-1"></i> ' + (currentLang === 'ar' ? 'تحديث' : 'Refresh');
+            });
             if (cloudSyncTimer) {
                 clearTimeout(cloudSyncTimer);
                 cloudSyncTimer = null;
@@ -670,12 +711,14 @@
         }
 
         function setRefreshButtonLoading() {
-            const btn = document.getElementById('refreshProjectsBtn');
-            if (!btn) return;
-            btn.disabled = false;
-            btn.classList.remove('disabled');
-            btn.classList.add('is-loading');
-            btn.innerHTML = '<i class="fas fa-sync fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري التحديث...' : 'Updating...');
+            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = false;
+                btn.classList.remove('disabled');
+                btn.classList.add('is-loading');
+                btn.innerHTML = '<i class="fas fa-sync fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري التحديث...' : 'Updating...');
+            });
             if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
             cloudSyncTimer = setTimeout(() => {
                 resetRefreshButtonState();
@@ -687,6 +730,7 @@
             localStorage.setItem('app_lang', currentLang);
             applyLanguage(currentLang);
             resetRefreshButtonState();
+            renderDecorProjectsList();
         }
 
         function applyLanguage(lang) {
@@ -780,13 +824,10 @@
                     }
                     if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل ومحدث' : 'Connected & Synced');
                     filterProjects();
+                    renderDecorProjectsList();
                     renderLogo();
                     renderCompanyTitles();
                     populatePasswordUserSelect();
-                    if (showAlertOnDone) {
-                        const toastMsg = currentLang === 'ar' ? 'تم تحديث بيانات المشاريع من السحابة' : 'Projects synced from cloud';
-                        if(statusEl) statusEl.title = toastMsg;
-                    }
                 } finally {
                     resetRefreshButtonState();
                 }
@@ -798,6 +839,7 @@
             script.onerror = function() {
                 if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل (محلي)' : 'Connected (Local)');
                 filterProjects();
+                renderDecorProjectsList();
                 resetRefreshButtonState();
             };
             document.body.appendChild(script);
@@ -822,6 +864,10 @@
             if(pageId === 'contractingPage') {
                 resetRefreshButtonState();
                 renderProjects();
+            }
+            if(pageId === 'decorPage') {
+                resetRefreshButtonState();
+                renderDecorProjectsList();
             }
             if(pageId === 'usersManagementPage') {
                 renderUsersList();
@@ -1032,6 +1078,121 @@
             }
         }
 
+        function openNewDecorModal() {
+            document.getElementById('modalDecClientName').value = '';
+            document.getElementById('modalDecCivilId').value = '';
+            document.getElementById('modalDecPhone').value = '';
+            document.getElementById('modalDecPaid').value = '0';
+            document.getElementById('modalDecNotes').value = '';
+        }
+
+        function saveNewDecorProjectFromModal() {
+            const clientName = document.getElementById('modalDecClientName').value.trim() || '-';
+            const civilId = document.getElementById('modalDecCivilId').value.trim();
+            const phone = document.getElementById('modalDecPhone').value.trim() || '-';
+            const paid = parseFloat(document.getElementById('modalDecPaid').value) || 0;
+            const notes = document.getElementById('modalDecNotes').value.trim() || '-';
+
+            if (!civilId) {
+                alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
+                return;
+            }
+
+            if (!dbData.decorInvoices) dbData.decorInvoices = [];
+            const newInvoice = {
+                id: Date.now(),
+                clientName,
+                civilId,
+                phone,
+                items: [],
+                total: 0,
+                paid,
+                notes,
+                date: new Date().toISOString()
+            };
+
+            dbData.decorInvoices.push(newInvoice);
+            saveDataToDrive();
+            renderDecorProjectsList();
+            loadDecorInvoiceToEditor(newInvoice.id);
+
+            const modalElement = document.getElementById('newDecorProjectModal');
+            if (modalElement) {
+                const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                if (modalInstance) modalInstance.hide();
+            }
+        }
+
+        function loadDecorInvoiceToEditor(id) {
+            const found = (dbData.decorInvoices || []).find(d => d.id == id);
+            if (!found) return;
+
+            document.getElementById('activeDecorInvoiceId').value = found.id;
+            document.getElementById('decClientName').value = found.clientName && found.clientName !== '-' ? found.clientName : '';
+            document.getElementById('decCivilId').value = found.civilId || '';
+            document.getElementById('decClientPhone').value = found.phone && found.phone !== '-' ? found.phone : '';
+            document.getElementById('decPaid').value = found.paid || 0;
+            document.getElementById('decNotes').value = found.notes && found.notes !== '-' ? found.notes : '';
+            currentDecorItems = Array.isArray(found.items) ? found.items.slice() : [];
+
+            renderDecorItemsInputTable();
+            generateDecorInvoice(true);
+        }
+
+        function deleteDecorInvoice(id) {
+            if (!confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف فاتورة/مشروع الديكور هذا؟' : 'Are you sure you want to delete this decor project/invoice?')) return;
+            dbData.decorInvoices = (dbData.decorInvoices || []).filter(d => d.id != id);
+            if (document.getElementById('activeDecorInvoiceId').value == id) {
+                document.getElementById('activeDecorInvoiceId').value = '';
+                currentDecorItems = [];
+                renderDecorItemsInputTable();
+            }
+            saveDataToDrive();
+            renderDecorProjectsList();
+        }
+
+        function renderDecorProjectsList(query = "") {
+            const list = document.getElementById('decorProjectsList');
+            if (!list) return;
+            list.innerHTML = '';
+
+            let filtered = dbData.decorInvoices || [];
+            if (query) {
+                filtered = filtered.filter(d =>
+                    (d.clientName && d.clientName.toLowerCase().includes(query)) ||
+                    (d.civilId && d.civilId.toLowerCase().includes(query)) ||
+                    (d.phone && d.phone.toLowerCase().includes(query))
+                );
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="col-12 text-center text-muted py-3">لا توجد مشاريع أو فواتير ديكور مسجلة.</div>';
+                return;
+            }
+
+            filtered.forEach(d => {
+                const totalVal = parseFloat(d.total || 0);
+                const paidVal = parseFloat(d.paid || 0);
+                const remVal = totalVal - paidVal;
+                list.innerHTML += `
+                    <div class="col-12 col-sm-6 col-xl-4">
+                        <div class="card card-custom p-3 shadow-sm h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold text-dark mb-0">${d.clientName || '-'}</h5>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteDecorInvoice(${d.id})" title="حذف"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${d.civilId || '-'}</strong> | الهاتف: ${d.phone || '-'}</p>
+                            <hr class="my-2">
+                            <p class="text-muted mb-1">الإجمالي: ${totalVal} OMR</p>
+                            <p class="text-success mb-1">المدفوع: ${paidVal} OMR</p>
+                            <p class="text-danger mb-3 fw-bold">المتبقي: ${remVal} OMR</p>
+                            <button type="button" class="btn btn-warning btn-sm w-100 mt-auto fw-bold" onclick="loadDecorInvoiceToEditor(${d.id})"><i class="fas fa-file-invoice me-1"></i> فتح الفاتورة والتفاصيل</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
         function addDecorItem() {
             const desc = document.getElementById('itemDesc').value.trim();
             const qty = parseFloat(document.getElementById('itemQty').value) || 0;
@@ -1050,13 +1211,13 @@
             document.getElementById('itemPrice').value = '';
 
             renderDecorItemsInputTable();
-            generateDecorInvoice();
+            generateDecorInvoice(false);
         }
 
         function removeDecorItem(id) {
             currentDecorItems = currentDecorItems.filter(item => item.id !== id);
             renderDecorItemsInputTable();
-            generateDecorInvoice();
+            generateDecorInvoice(false);
         }
 
         function renderDecorItemsInputTable() {
@@ -1077,15 +1238,18 @@
             });
         }
 
-        function generateDecorInvoice() {
+        function generateDecorInvoice(skipSave = false) {
             const clientName = document.getElementById('decClientName').value || '-';
             const civilId = document.getElementById('decCivilId').value.trim();
             const phone = document.getElementById('decClientPhone').value || '-';
             const paid = parseFloat(document.getElementById('decPaid').value) || 0;
             const notes = document.getElementById('decNotes').value || '-';
+            const activeId = document.getElementById('activeDecorInvoiceId').value;
 
             if(!civilId) {
-                alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
+                if (!skipSave) {
+                    alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
+                }
                 return;
             }
 
@@ -1123,28 +1287,33 @@
             document.getElementById('viewPaid').innerText = paid + ' OMR';
             document.getElementById('viewRemaining').innerText = remaining + ' OMR';
 
-            if(!dbData.decorInvoices) dbData.decorInvoices = [];
-            dbData.decorInvoices.push({ id: Date.now(), clientName, civilId, phone, items: currentDecorItems, total: totalGrand, paid, date: new Date().toISOString() });
-            saveDataToDrive();
+            if (!skipSave) {
+                if(!dbData.decorInvoices) dbData.decorInvoices = [];
+                if (activeId) {
+                    const existing = dbData.decorInvoices.find(d => d.id == activeId);
+                    if (existing) {
+                        existing.clientName = clientName;
+                        existing.civilId = civilId;
+                        existing.phone = phone;
+                        existing.items = currentDecorItems.slice();
+                        existing.total = totalGrand;
+                        existing.paid = paid;
+                        existing.notes = notes;
+                    }
+                } else {
+                    const createdId = Date.now();
+                    document.getElementById('activeDecorInvoiceId').value = createdId;
+                    dbData.decorInvoices.push({ id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() });
+                }
+                saveDataToDrive();
+                renderDecorProjectsList(document.getElementById('searchDecorInput').value.toLowerCase());
+            }
         }
 
         function filterDecorInvoices() {
-            const query = document.getElementById('searchDecorInput').value.toLowerCase();
-            if(!query) return;
-            const found = (dbData.decorInvoices || []).find(d => 
-                (d.clientName && d.clientName.toLowerCase().includes(query)) ||
-                (d.civilId && d.civilId.toLowerCase().includes(query)) ||
-                (d.phone && d.phone.toLowerCase().includes(query))
-            );
-            if(found) {
-                document.getElementById('decClientName').value = found.clientName || '';
-                document.getElementById('decCivilId').value = found.civilId || '';
-                document.getElementById('decClientPhone').value = found.phone || '';
-                document.getElementById('decPaid').value = found.paid || 0;
-                currentDecorItems = found.items || [];
-                renderDecorItemsInputTable();
-                generateDecorInvoice();
-            }
+            const input = document.getElementById('searchDecorInput');
+            const query = input ? input.value.toLowerCase() : '';
+            renderDecorProjectsList(query);
         }
 
         function sendWhatsApp() {
