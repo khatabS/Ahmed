@@ -306,7 +306,7 @@
         </div>
     </div>
 
-    <!-- 6. تفاصيل المشروع -->
+    <!-- 6. تفاصيل مشروع المقاولات -->
     <div id="projectDetailsPage" class="page">
         <nav class="navbar navbar-dark bg-secondary mb-4">
             <div class="container">
@@ -338,7 +338,7 @@
         </div>
     </div>
 
-    <!-- 7. قسم الديكور -->
+    <!-- 7. قسم الديكور (قائمة المشاريع + الفاتورة) -->
     <div id="decorPage" class="page">
         <nav class="navbar navbar-dark bg-warning text-dark mb-4">
             <div class="container">
@@ -347,7 +347,6 @@
             </div>
         </nav>
         <div class="container">
-            <!-- شريط قائمة مشاريع الديكور وإضافة فاتورة -->
             <div class="row align-items-center mb-3 g-2 no-print">
                 <div class="col-12 col-md-3"><h4 class="mb-0">قائمة مشاريع الديكور</h4></div>
                 <div class="col-12 col-md-5">
@@ -359,13 +358,12 @@
                 </div>
             </div>
 
-            <!-- قائمة مشاريع الديكور المسجلة -->
             <div class="row g-3 mb-4 no-print" id="decorProjectsList"></div>
 
             <hr class="my-4 no-print">
 
-            <!-- نموذج الفاتورة وتفاصيل البنود -->
-            <div class="row g-4">
+            <!-- نموذج الفاتورة للطباعة والتعديل المباشر -->
+            <div class="row g-4" id="decorInvoiceSection">
                 <div class="col-12 col-lg-5 mb-4 no-print">
                     <div class="card card-custom p-4">
                         <h5 class="fw-bold mb-3"><i class="fas fa-file-invoice me-2"></i>تفاصيل فاتورة الديكور</h5>
@@ -478,7 +476,82 @@
         </div>
     </div>
 
+    <!-- 8. صفحة تفاصيل مشروع الديكور (مطابقة لصفحة تفاصيل المقاولات) -->
+    <div id="decorProjectDetailsPage" class="page">
+        <nav class="navbar navbar-dark bg-secondary mb-4">
+            <div class="container">
+                <span class="navbar-brand" id="currentDecorProjectTitle">تفاصيل مشروع الديكور</span>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-warning btn-sm fw-bold" id="goToDecorInvoiceViewBtn"><i class="fas fa-file-invoice me-1"></i> الفاتورة والطباعة</button>
+                    <button class="btn btn-light btn-sm" id="backToDecorFromDetails"><i class="fas fa-arrow-right me-1"></i> رجوع لمشاريع الديكور</button>
+                </div>
+            </div>
+        </nav>
+        <div class="container">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-4"><div class="card p-3 bg-primary text-white text-center"><h5>إجمالي قيمة المشروع</h5><h3 id="decDetailTotalVal">0 OMR</h3></div></div>
+                <div class="col-12 col-md-4"><div class="card p-3 bg-warning text-dark text-center"><h5>المبلغ المدفوع</h5><h3 id="decDetailPaidVal">0 OMR</h3></div></div>
+                <div class="col-12 col-md-4"><div class="card p-3 bg-success text-white text-center"><h5>المبلغ المتبقي</h5><h3 id="decDetailRemainingVal">0 OMR</h3></div></div>
+            </div>
+
+            <div class="card card-custom p-3 mb-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-bold">تحديث المبلغ المدفوع (OMR)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="number" id="decDetailPaidInput" class="form-control" value="0">
+                            <button type="button" class="btn btn-success" id="saveDecDetailPaidBtn"><i class="fas fa-save me-1"></i> حفظ الدفعة</button>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label small fw-bold">ملاحظات المشروع</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="decDetailNotesInput" class="form-control" placeholder="ملاحظات وشروط المشروع...">
+                            <button type="button" class="btn btn-outline-primary" id="saveDecDetailNotesBtn"><i class="fas fa-check me-1"></i> حفظ الملاحظات</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row align-items-center mb-3 g-2">
+                <div class="col-12 col-md-5"><h5>جدول البنود والمواد والخدمات</h5></div>
+                <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchDecorDetailItemInput" class="form-control form-control-sm" placeholder="بحث باسم البند أو المادة..."></div>
+                <div class="col-12 col-sm-5 col-md-3 text-end"><button id="openAddDecorDetailItemBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addDecorDetailItemModal"><i class="fas fa-plus-circle me-1"></i> إضافة بند / مادة</button></div>
+            </div>
+
+            <div class="table-responsive bg-white p-3 rounded shadow-sm">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th class="text-start">اسم المادة / الخدمة</th>
+                            <th>الكمية</th>
+                            <th>سعر الوحدة</th>
+                            <th>المجموع</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="decorDetailItemsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Modals -->
+    <div class="modal fade" id="addDecorDetailItemModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">إضافة بند / مادة لمشروع الديكور</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">اسم المادة أو الخدمة</label><input type="text" class="form-control" id="detailItemDesc" placeholder="مثال: تركيب جيبسون بورد"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">الكمية</label><input type="number" class="form-control" id="detailItemQty" placeholder="مثال: 35"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">سعر الوحدة (OMR)</label><input type="number" class="form-control" id="detailItemPrice" placeholder="مثال: 4.5"></div>
+                    <button type="button" class="btn btn-success w-100 fw-bold" id="saveDecorDetailItemBtn"><i class="fas fa-save me-1"></i> حفظ البند سحابياً</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="newDecorProjectModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -529,7 +602,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
-        const CURRENT_APP_VERSION = "5.1-DECOR-PROJECTS"; 
+        const CURRENT_APP_VERSION = "5.2-DECOR-DETAILS"; 
         
         let currentLang = localStorage.getItem('app_lang') || 'ar';
 
@@ -574,6 +647,7 @@
 
         let currentUser = null;
         let activeProjectId = null;
+        let activeDecorProjectId = null;
         let currentDecorItems = [];
         let cloudSyncTimer = null;
 
@@ -624,6 +698,21 @@
             const backToMainFromDecor = document.getElementById('backToMainFromDecor');
             if(backToMainFromDecor) backToMainFromDecor.onclick = () => showPage('mainPage');
 
+            const backToDecorFromDetails = document.getElementById('backToDecorFromDetails');
+            if(backToDecorFromDetails) backToDecorFromDetails.onclick = () => showPage('decorPage');
+
+            const goToDecorInvoiceViewBtn = document.getElementById('goToDecorInvoiceViewBtn');
+            if(goToDecorInvoiceViewBtn) {
+                goToDecorInvoiceViewBtn.onclick = function() {
+                    if (activeDecorProjectId) {
+                        loadDecorInvoiceToEditor(activeDecorProjectId);
+                    }
+                    showPage('decorPage');
+                    const invSec = document.getElementById('decorInvoiceSection');
+                    if (invSec) invSec.scrollIntoView({ behavior: 'smooth' });
+                };
+            }
+
             const applyReportFilter = document.getElementById('applyReportFilter');
             if(applyReportFilter) applyReportFilter.onclick = generateReports;
 
@@ -670,6 +759,18 @@
 
             const saveNewDecorProjectBtn = document.getElementById('saveNewDecorProjectBtn');
             if(saveNewDecorProjectBtn) saveNewDecorProjectBtn.onclick = saveNewDecorProjectFromModal;
+
+            const saveDecorDetailItemBtn = document.getElementById('saveDecorDetailItemBtn');
+            if(saveDecorDetailItemBtn) saveDecorDetailItemBtn.onclick = addDecorDetailItemFromModal;
+
+            const searchDecorDetailItemInput = document.getElementById('searchDecorDetailItemInput');
+            if(searchDecorDetailItemInput) searchDecorDetailItemInput.onkeyup = filterDecorDetailItems;
+
+            const saveDecDetailPaidBtn = document.getElementById('saveDecDetailPaidBtn');
+            if(saveDecDetailPaidBtn) saveDecDetailPaidBtn.onclick = saveDecorDetailPaid;
+
+            const saveDecDetailNotesBtn = document.getElementById('saveDecDetailNotesBtn');
+            if(saveDecDetailNotesBtn) saveDecDetailNotesBtn.onclick = saveDecorDetailNotes;
 
             const saveProjectBtn = document.getElementById('saveProjectBtn');
             if(saveProjectBtn) saveProjectBtn.onclick = saveProject;
@@ -825,6 +926,7 @@
                     if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل ومحدث' : 'Connected & Synced');
                     filterProjects();
                     renderDecorProjectsList();
+                    if (activeDecorProjectId) renderDecorProjectDetailsStats();
                     renderLogo();
                     renderCompanyTitles();
                     populatePasswordUserSelect();
@@ -868,6 +970,9 @@
             if(pageId === 'decorPage') {
                 resetRefreshButtonState();
                 renderDecorProjectsList();
+            }
+            if(pageId === 'decorProjectDetailsPage') {
+                renderDecorProjectDetailsStats();
             }
             if(pageId === 'usersManagementPage') {
                 renderUsersList();
@@ -1078,6 +1183,9 @@
             }
         }
 
+        /* =========================================================
+           وظائف مشاريع الديكور وصفحة تفاصيل مشروع الديكور
+        ========================================================= */
         function openNewDecorModal() {
             document.getElementById('modalDecClientName').value = '';
             document.getElementById('modalDecCivilId').value = '';
@@ -1114,13 +1222,147 @@
             dbData.decorInvoices.push(newInvoice);
             saveDataToDrive();
             renderDecorProjectsList();
-            loadDecorInvoiceToEditor(newInvoice.id);
 
             const modalElement = document.getElementById('newDecorProjectModal');
             if (modalElement) {
                 const modalInstance = bootstrap.Modal.getInstance(modalElement);
                 if (modalInstance) modalInstance.hide();
             }
+
+            openDecorProjectDetails(newInvoice.id);
+        }
+
+        function openDecorProjectDetails(id) {
+            activeDecorProjectId = id;
+            const project = (dbData.decorInvoices || []).find(d => d.id == id);
+            if (!project) return;
+
+            const titleEl = document.getElementById('currentDecorProjectTitle');
+            if (titleEl) {
+                titleEl.innerText = `مشروع ديكور: ${project.clientName || '-'} (الرقم المدني: ${project.civilId || '-'})`;
+            }
+            const paidInput = document.getElementById('decDetailPaidInput');
+            if (paidInput) paidInput.value = parseFloat(project.paid || 0);
+            const notesInput = document.getElementById('decDetailNotesInput');
+            if (notesInput) notesInput.value = project.notes && project.notes !== '-' ? project.notes : '';
+
+            renderDecorProjectDetailsStats();
+            showPage('decorProjectDetailsPage');
+        }
+
+        function filterDecorDetailItems() {
+            const searchInput = document.getElementById('searchDecorDetailItemInput');
+            renderDecorProjectDetailsStats(searchInput ? searchInput.value.toLowerCase() : '');
+        }
+
+        function renderDecorProjectDetailsStats(query = "") {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+
+            if (!Array.isArray(project.items)) project.items = [];
+            const totalGrand = project.items.reduce((sum, it) => sum + (parseFloat(it.total) || (parseFloat(it.qty || 0) * parseFloat(it.price || 0))), 0);
+            project.total = totalGrand;
+            const paidVal = parseFloat(project.paid || 0);
+            const remVal = totalGrand - paidVal;
+
+            document.getElementById('decDetailTotalVal').innerText = totalGrand + ' OMR';
+            document.getElementById('decDetailPaidVal').innerText = paidVal + ' OMR';
+            document.getElementById('decDetailRemainingVal').innerText = remVal + ' OMR';
+
+            const tbody = document.getElementById('decorDetailItemsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            let items = project.items;
+            if (query) {
+                items = items.filter(it => it.desc && it.desc.toLowerCase().includes(query));
+            }
+
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-muted py-3">لا توجد بنود أو مواد مضافة لهذا المشروع بعد.</td></tr>';
+                return;
+            }
+
+            items.forEach((it, idx) => {
+                const itemTotal = parseFloat(it.total) || (parseFloat(it.qty || 0) * parseFloat(it.price || 0));
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td class="text-start fw-bold">${it.desc}</td>
+                        <td>${it.qty}</td>
+                        <td>${it.price} OMR</td>
+                        <td class="fw-bold text-primary">${itemTotal} OMR</td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteDecorDetailItem(${it.id})"><i class="fas fa-trash"></i> حذف</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addDecorDetailItemFromModal() {
+            const desc = document.getElementById('detailItemDesc').value.trim();
+            const qty = parseFloat(document.getElementById('detailItemQty').value) || 0;
+            const price = parseFloat(document.getElementById('detailItemPrice').value) || 0;
+
+            if (!desc || qty <= 0 || price <= 0) {
+                alert(currentLang === 'ar' ? 'يرجى تعبئة اسم البند والكمية والسعر بشكل صحيح' : 'Please fill item description, quantity and price correctly');
+                return;
+            }
+
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+            if (!Array.isArray(project.items)) project.items = [];
+
+            const total = qty * price;
+            project.items.push({ id: Date.now(), desc, qty, price, total });
+            project.total = project.items.reduce((sum, it) => sum + parseFloat(it.total || 0), 0);
+
+            saveDataToDrive();
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+
+            document.getElementById('detailItemDesc').value = '';
+            document.getElementById('detailItemQty').value = '';
+            document.getElementById('detailItemPrice').value = '';
+
+            const modalElement = document.getElementById('addDecorDetailItemModal');
+            if (modalElement) {
+                const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                if (modalInstance) modalInstance.hide();
+            }
+        }
+
+        function deleteDecorDetailItem(itemId) {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project || !Array.isArray(project.items)) return;
+
+            project.items = project.items.filter(it => it.id != itemId);
+            project.total = project.items.reduce((sum, it) => sum + parseFloat(it.total || 0), 0);
+
+            saveDataToDrive();
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+        }
+
+        function saveDecorDetailPaid() {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+
+            const newPaid = parseFloat(document.getElementById('decDetailPaidInput').value) || 0;
+            project.paid = newPaid;
+            saveDataToDrive();
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+            alert(currentLang === 'ar' ? 'تم حفظ المبلغ المدفوع بنجاح' : 'Paid amount saved successfully');
+        }
+
+        function saveDecorDetailNotes() {
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+
+            const newNotes = document.getElementById('decDetailNotesInput').value.trim() || '-';
+            project.notes = newNotes;
+            saveDataToDrive();
+            alert(currentLang === 'ar' ? 'تم حفظ الملاحظات بنجاح' : 'Notes saved successfully');
         }
 
         function loadDecorInvoiceToEditor(id) {
@@ -1147,6 +1389,7 @@
                 currentDecorItems = [];
                 renderDecorItemsInputTable();
             }
+            if (activeDecorProjectId == id) activeDecorProjectId = null;
             saveDataToDrive();
             renderDecorProjectsList();
         }
@@ -1186,7 +1429,10 @@
                             <p class="text-muted mb-1">الإجمالي: ${totalVal} OMR</p>
                             <p class="text-success mb-1">المدفوع: ${paidVal} OMR</p>
                             <p class="text-danger mb-3 fw-bold">المتبقي: ${remVal} OMR</p>
-                            <button type="button" class="btn btn-warning btn-sm w-100 mt-auto fw-bold" onclick="loadDecorInvoiceToEditor(${d.id})"><i class="fas fa-file-invoice me-1"></i> فتح الفاتورة والتفاصيل</button>
+                            <div class="d-flex gap-2 mt-auto">
+                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold" onclick="openDecorProjectDetails(${d.id})"><i class="fas fa-list-ul me-1"></i> التفاصيل والبنود</button>
+                                <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold" onclick="loadDecorInvoiceToEditor(${d.id})"><i class="fas fa-file-invoice me-1"></i> الفاتورة</button>
+                            </div>
                         </div>
                     </div>
                 `;
