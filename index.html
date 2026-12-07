@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="appTitle">نظام إدارة المقاولات والديكور المتكامل</title>
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet" id="bootstrapCSS">
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Cairo) -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f4f6f9; color: #333; font-size: 1rem; }
@@ -28,31 +25,20 @@
         #syncStatus { font-size: 0.85rem; }
         .company-logo { max-height: 48px; object-fit: contain; }
         .stat-card { border-right: 4px solid #0d6efd; border-radius: 8px; background: white; padding: 15px; }
-
-        #refreshProjectsBtn, #refreshDecorBtn { pointer-events: auto !important; opacity: 1 !important; }
-        #refreshProjectsBtn.is-loading, #refreshDecorBtn.is-loading { opacity: 0.8 !important; }
-
-        .invoice-letterhead {
-            border-bottom: 2px solid #a98467;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-        }
+        .invoice-letterhead { border-bottom: 2px solid #a98467; padding-bottom: 15px; margin-bottom: 20px; }
         .invoice-letterhead h2 { font-weight: 700; color: #1e3c72; font-size: 1.6rem; }
         .invoice-letterhead p { margin: 0; font-size: 0.85rem; color: #555; }
         .invoice-dynamic-logo { max-height: 60px; object-fit: contain; }
-
         @media (max-width: 575.98px) {
             body { font-size: 0.92rem; }
             .section-btn { min-height: 130px; font-size: 1.1rem; }
             .printable-invoice { padding: 14px; }
             .navbar .container { gap: 8px; }
         }
-
         @media (min-width: 768px) and (max-width: 1199.98px) {
             .container { max-width: 96%; }
             .section-btn { min-height: 185px; font-size: 1.35rem; }
         }
-
         @media (min-width: 1600px) {
             body { font-size: 1.18rem; }
             .container { max-width: 1560px; }
@@ -61,7 +47,6 @@
             h4 { font-size: 1.65rem; }
             .btn { font-size: 1.05rem; }
         }
-
         @media print {
             body * { visibility: hidden; }
             #printableArea, #printableArea *, #reportsPrintArea, #reportsPrintArea * { visibility: visible; }
@@ -85,16 +70,15 @@
                 </div>
                 <h3 class="fw-bold mb-1" id="loginCompanyNameDisplay">منارة وادي العين</h3>
                 <p class="text-muted small mb-3" data-lang="loginSubtitle">تسجيل الدخول للنظام الإداري</p>
-                
+
                 <div class="mb-3 text-start">
                     <label class="form-label fw-bold" data-lang="usernameLabel">البريد الإلكتروني أو اسم المستخدم</label>
-                    <input type="text" class="form-control" id="loginUsername" placeholder="أدخل البريد الإلكتروني أو اسم المستخدم">
+                    <input type="text" class="form-control" id="loginUsername" autocomplete="username" placeholder="أدخل البريد الإلكتروني أو اسم المستخدم">
                 </div>
                 <div class="mb-3 text-start">
                     <label class="form-label fw-bold" data-lang="passwordLabel">كلمة المرور</label>
-                    <input type="password" class="form-control" id="loginPassword" placeholder="أدخل كلمة المرور هنا">
+                    <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" placeholder="أدخل كلمة المرور هنا">
                 </div>
-                
                 <button type="button" id="loginSubmitBtn" class="btn btn-primary w-100 py-2 fw-bold mb-2" data-lang="loginBtn">تسجيل الدخول</button>
             </div>
         </div>
@@ -238,12 +222,12 @@
                             <select id="changePassTargetUser" class="form-select form-select-sm"></select>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small">كلمة المرور الجديدة</label>
-                            <input type="password" id="newAccountPassword" class="form-control form-control-sm" placeholder="أدخل كلمة المرور الجديدة">
+                            <label class="form-label small">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+                            <input type="password" id="newAccountPassword" class="form-control form-control-sm" autocomplete="new-password" placeholder="أدخل كلمة المرور الجديدة">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small">تأكيد كلمة المرور الجديدة</label>
-                            <input type="password" id="confirmAccountPassword" class="form-control form-control-sm" placeholder="أعد إدخال كلمة المرور">
+                            <input type="password" id="confirmAccountPassword" class="form-control form-control-sm" autocomplete="new-password" placeholder="أعد إدخال كلمة المرور">
                         </div>
                         <button type="button" class="btn btn-warning w-100 fw-bold" id="updatePasswordBtn"><i class="fas fa-check me-1"></i> حفظ كلمة المرور الجديدة</button>
                     </div>
@@ -253,9 +237,9 @@
                     <div class="card card-custom p-3 mb-4">
                         <h5 class="fw-bold mb-3"><i class="fas fa-user-plus me-2"></i>إضافة مستخدم جديد وصلاحياته</h5>
                         <div class="row g-2">
-                            <div class="col-12 col-md-4 mb-2"><input type="text" class="form-control" id="newUsername" placeholder="اسم المستخدم"></div>
-                            <div class="col-12 col-md-4 mb-2"><input type="email" class="form-control" id="newUserEmail" placeholder="البريد الإلكتروني (اختياري)"></div>
-                            <div class="col-12 col-md-4 mb-2"><input type="password" class="form-control" id="newPassword" placeholder="كلمة المرور"></div>
+                            <div class="col-12 col-md-4 mb-2"><input type="text" class="form-control" id="newUsername" autocomplete="off" placeholder="اسم المستخدم"></div>
+                            <div class="col-12 col-md-4 mb-2"><input type="email" class="form-control" id="newUserEmail" autocomplete="off" placeholder="البريد الإلكتروني (اختياري)"></div>
+                            <div class="col-12 col-md-4 mb-2"><input type="password" class="form-control" id="newPassword" autocomplete="new-password" placeholder="كلمة المرور (6 أحرف على الأقل)"></div>
                         </div>
                         <div class="my-2">
                             <label class="fw-bold small mb-2">الصلاحيات:</label>
@@ -339,7 +323,7 @@
         </div>
     </div>
 
-    <!-- 7. قسم الديكور (قائمة المشاريع + الفاتورة) -->
+    <!-- 7. قسم الديكور -->
     <div id="decorPage" class="page">
         <nav class="navbar navbar-dark bg-warning text-dark mb-4">
             <div class="container">
@@ -363,18 +347,17 @@
 
             <hr class="my-4 no-print">
 
-            <!-- نموذج الفاتورة للطباعة والتعديل المباشر -->
             <div class="row g-4" id="decorInvoiceSection">
                 <div class="col-12 col-lg-5 mb-4 no-print">
                     <div class="card card-custom p-4">
                         <h5 class="fw-bold mb-3"><i class="fas fa-file-invoice me-2"></i>تفاصيل فاتورة الديكور</h5>
                         <input type="hidden" id="activeDecorInvoiceId">
-                        
+
                         <div class="mb-2"><label class="form-label small fw-bold">اسم العميل / المشروع</label><input type="text" class="form-control form-control-sm" id="decClientName"></div>
                         <div class="mb-2"><label class="form-label small fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control form-control-sm border-danger" id="decCivilId" placeholder="أدخل الرقم المدني إجبارياً"></div>
                         <div class="mb-2"><label class="form-label small fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control form-control-sm" id="decClientPhone" placeholder="96899000000"></div>
                         <div class="mb-3"><label class="form-label small fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control form-control-sm" id="decPaid" value="0"></div>
-                        
+
                         <hr>
                         <h6 class="fw-bold mb-2 text-primary"><i class="fas fa-list-ol me-1"></i>إضافة بنود الخدمة / المواد</h6>
                         <div class="bg-light p-2 rounded mb-2 border">
@@ -461,13 +444,13 @@
                         </div>
 
                         <p class="mb-1"><strong>ملاحظات وشروط:</strong> <span id="viewNotes">-</span></p>
-                        
+
                         <div class="mt-4 pt-3 border-top text-center text-muted" style="font-size: 0.75rem;">
                             <p class="mb-0">مسقط، سلطنة عمان | Muscat, Sultanate of Oman - المعبيلة الجنوبية / السيب | South Al Mabilah / Al Seeb</p>
                             <p class="mb-0">هاتف نقال / Tel: +968 95868568 | ايميل / Email: ahmed95868568@gmail.com</p>
                         </div>
                     </div>
-                    
+
                     <div class="mt-3 d-flex flex-wrap gap-2 no-print">
                         <button class="btn btn-success flex-fill" id="sendWhatsAppBtn"><i class="fab fa-whatsapp me-1"></i> إرسال عبر الواتساب</button>
                         <button class="btn btn-secondary flex-fill" onclick="window.print()"><i class="fas fa-print me-1"></i> طباعة الفاتورة</button>
@@ -477,7 +460,7 @@
         </div>
     </div>
 
-    <!-- 8. صفحة تفاصيل مشروع الديكور -->
+    <!-- 8. تفاصيل مشروع الديكور -->
     <div id="decorProjectDetailsPage" class="page">
         <nav class="navbar navbar-dark bg-secondary mb-4">
             <div class="container">
@@ -539,6 +522,22 @@
     </div>
 
     <!-- Modals -->
+    <div class="modal fade" id="forcePassModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title"><i class="fas fa-lock me-2"></i>يجب تغيير كلمة المرور</h5></div>
+                <div class="modal-body">
+                    <p class="small text-muted">لأسباب أمنية، غيّر كلمة المرور المؤقتة قبل المتابعة.</p>
+                    <div class="mb-2"><label class="form-label small">كلمة المرور الحالية</label><input type="password" class="form-control" id="fpOld" autocomplete="current-password"></div>
+                    <div class="mb-2"><label class="form-label small">كلمة المرور الجديدة (6 أحرف على الأقل)</label><input type="password" class="form-control" id="fpNew" autocomplete="new-password"></div>
+                    <div class="mb-3"><label class="form-label small">تأكيد كلمة المرور الجديدة</label><input type="password" class="form-control" id="fpConfirm" autocomplete="new-password"></div>
+                    <button type="button" class="btn btn-primary w-100 fw-bold" id="fpSaveBtn"><i class="fas fa-check me-1"></i> حفظ ومتابعة</button>
+                    <button type="button" class="btn btn-link w-100 text-danger mt-1" id="fpLogoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="addDecorDetailItemModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -599,13 +598,12 @@
         </div>
     </div>
 
-    <!-- JS dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
-        const CURRENT_APP_VERSION = "5.4-DEEP-EXTRACT"; 
-        
+
         let currentLang = localStorage.getItem('app_lang') || 'ar';
+        let authToken = localStorage.getItem('app_token') || '';
 
         const translations = {
             ar: {
@@ -636,216 +634,290 @@
             }
         };
 
-        let dbData = {
-            companyName: "منارة وادي العين",
-            projects: [],
-            decorInvoices: [],
-            users: [
-                { username: 'admin', email: '', password: '123', role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } }
-            ],
-            logo: ""
+        const errorMessages = {
+            invalid_credentials: ['بيانات الدخول غير صحيحة', 'Invalid credentials'],
+            locked: ['تم قفل الحساب مؤقتاً لكثرة المحاولات، حاول بعد 10 دقائق', 'Account temporarily locked, try again in 10 minutes'],
+            unauthorized: ['انتهت الجلسة، سجّل الدخول من جديد', 'Session expired, please log in again'],
+            no_delete_permission: ['ليس لديك صلاحية الحذف', 'You do not have delete permission'],
+            no_edit_permission: ['ليس لديك صلاحية التعديل', 'You do not have edit permission'],
+            forbidden: ['غير مسموح لك بهذا الإجراء', 'Action not allowed'],
+            user_exists: ['اسم المستخدم أو البريد موجود مسبقاً', 'Username or email already exists'],
+            invalid_user_data: ['أدخل اسم مستخدم وكلمة مرور من 6 أحرف على الأقل', 'Enter a username and a password of at least 6 characters'],
+            weak_password: ['كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'Password must be at least 6 characters'],
+            logo_too_large: ['حجم الشعار كبير، اختر صورة أصغر', 'Logo is too large, choose a smaller image'],
+            cannot_delete_admin: ['لا يمكن حذف حساب الأدمن', 'Cannot delete the admin account'],
+            not_found: ['العنصر غير موجود', 'Not found'],
+            network: ['تعذر الاتصال بالخادم، تحقق من الإنترنت', 'Cannot reach the server, check your connection'],
+            server_error: ['خطأ في الخادم، حاول مرة أخرى', 'Server error, please try again']
         };
 
+        let dbData = { companyName: "منارة وادي العين", logo: "", projects: [], decorInvoices: [], users: [] };
         let currentUser = null;
         let activeProjectId = null;
         let activeDecorProjectId = null;
         let currentDecorItems = [];
-        let cloudSyncTimer = null;
+        let saveChain = Promise.resolve();
 
-        document.addEventListener("DOMContentLoaded", function() {
-            checkAndClear();
-            initLocalData();
+        const $ = (id) => document.getElementById(id);
+        const tr = (ar, en) => currentLang === 'ar' ? ar : en;
+
+        // تنظيف النصوص قبل إدراجها في الصفحة (منع XSS)
+        function esc(v) {
+            return String(v === undefined || v === null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+        function errorText(code) {
+            const m = errorMessages[code] || errorMessages.server_error;
+            return currentLang === 'ar' ? m[0] : m[1];
+        }
+        function can(perm) { return !!(currentUser && currentUser.perms && currentUser.perms[perm]); }
+        function need(perm) {
+            if (can(perm)) return true;
+            alert(errorText(perm === 'delete' ? 'no_delete_permission' : 'no_edit_permission'));
+            return false;
+        }
+
+        // ===== الاتصال بالخادم =====
+        async function api(action, payload) {
+            const body = JSON.stringify(Object.assign({ action: action, token: authToken }, payload || {}));
+            let res;
+            try {
+                const r = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: body,
+                    redirect: 'follow'
+                });
+                res = await r.json();
+            } catch (e) {
+                return { ok: false, error: 'network' };
+            }
+            if (!res.ok && res.error === 'unauthorized' && action !== 'login' && action !== 'load') {
+                alert(errorText('unauthorized'));
+                clearSession();
+            }
+            return res;
+        }
+
+        function applyServerData(data) {
+            if (!data) return;
+            dbData.companyName = data.companyName || dbData.companyName;
+            dbData.logo = data.logo || '';
+            dbData.projects = Array.isArray(data.projects) ? data.projects : [];
+            dbData.decorInvoices = Array.isArray(data.decorInvoices) ? data.decorInvoices : [];
+            dbData.users = Array.isArray(data.users) ? data.users : [];
+        }
+
+        function setSync(state) {
+            const el = $('syncStatus');
+            if (!el) return;
+            if (state === 'saving') el.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> ' + tr('جاري الحفظ...', 'Saving...');
+            else if (state === 'loading') el.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> ' + tr('جاري المزامنة...', 'Syncing...');
+            else if (state === 'err') el.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> ' + tr('خطأ في الاتصال', 'Connection error');
+            else el.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + tr('متصل ومحدث', 'Connected & Synced');
+        }
+
+        function setRefreshLoading(on) {
+            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
+                const btn = $(id);
+                if (!btn) return;
+                btn.disabled = on;
+                btn.innerHTML = '<i class="fas fa-sync ' + (on ? 'fa-spin ' : '') + 'me-1"></i> ' +
+                    (on ? tr('جاري التحديث...', 'Updating...') : tr('تحديث', 'Refresh'));
+            });
+        }
+
+        async function loadFromServer() {
+            setSync('loading');
+            setRefreshLoading(true);
+            const res = await api('load');
+            setRefreshLoading(false);
+            if (res.ok) {
+                currentUser = res.user;
+                applyServerData(res.data);
+                refreshViews();
+                setSync('ok');
+                return true;
+            }
+            setSync('err');
+            const dbg = $('contractingDebugInfo');
+            if (dbg) dbg.textContent = errorText(res.error);
+            if (res.error === 'unauthorized') clearSession();
+            return false;
+        }
+
+        function saveDataToDrive() {
+            setSync('saving');
+            saveChain = saveChain.then(async () => {
+                const res = await api('save', { projects: dbData.projects, decorInvoices: dbData.decorInvoices });
+                if (res.ok) {
+                    applyServerData(res.data);
+                    refreshViews();
+                    setSync('ok');
+                } else {
+                    setSync('err');
+                    alert(errorText(res.error));
+                    if (res.error !== 'unauthorized') await loadFromServer();
+                }
+            });
+            return saveChain;
+        }
+
+        function refreshViews() {
+            filterProjects();
+            const ds = $('searchDecorInput');
+            renderDecorProjectsList(ds ? ds.value.toLowerCase() : '');
+            if (activeProjectId && $('projectDetailsPage').classList.contains('active')) renderProjectStats();
+            if (activeDecorProjectId && $('decorProjectDetailsPage').classList.contains('active')) renderDecorProjectDetailsStats();
+            renderLogo();
+            renderCompanyTitles();
+            renderUsersList();
+            populatePasswordUserSelect();
+            applyUserPermissions();
+        }
+
+        // ===== بدء التشغيل =====
+        document.addEventListener("DOMContentLoaded", function () {
             applyLanguage(currentLang);
-            
-            const uField = document.getElementById('loginUsername');
-            const pField = document.getElementById('loginPassword');
-            if(uField) uField.value = '';
-            if(pField) pField.value = '';
+            $('loginUsername').value = '';
+            $('loginPassword').value = '';
 
-            const loginBtn = document.getElementById('loginSubmitBtn');
-            if(loginBtn) loginBtn.onclick = doLogin;
+            const on = (id, fn, ev) => { const el = $(id); if (el) el[ev || 'onclick'] = fn; };
 
-            const logoutBtn = document.getElementById('logoutBtn');
-            if(logoutBtn) logoutBtn.onclick = doLogout;
+            on('loginSubmitBtn', doLogin);
+            on('loginPassword', (e) => { if (e.key === 'Enter') doLogin(); }, 'onkeydown');
+            on('logoutBtn', doLogout);
+            on('goToContracting', () => showPage('contractingPage'));
+            on('goToDecor', () => showPage('decorPage'));
+            on('adminReportsBtn', () => showPage('reportsPage'));
+            on('adminUsersBtn', () => showPage('usersManagementPage'));
+            document.querySelectorAll('.lang-toggle-btn').forEach(btn => { btn.onclick = toggleLanguage; });
 
-            const goToContracting = document.getElementById('goToContracting');
-            if(goToContracting) goToContracting.onclick = () => showPage('contractingPage');
+            on('backToMainFromReports', () => showPage('mainPage'));
+            on('backToMainFromSettings', () => showPage('mainPage'));
+            on('backToMainFromContracting', () => showPage('mainPage'));
+            on('backToContractingFromDetails', () => showPage('contractingPage'));
+            on('backToMainFromDecor', () => showPage('mainPage'));
+            on('backToDecorFromDetails', () => showPage('decorPage'));
 
-            const goToDecor = document.getElementById('goToDecor');
-            if(goToDecor) goToDecor.onclick = () => showPage('decorPage');
-
-            const adminReportsBtn = document.getElementById('adminReportsBtn');
-            if(adminReportsBtn) adminReportsBtn.onclick = () => showPage('reportsPage');
-
-            const adminUsersBtn = document.getElementById('adminUsersBtn');
-            if(adminUsersBtn) adminUsersBtn.onclick = () => showPage('usersManagementPage');
-            
-            document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
-                btn.onclick = toggleLanguage;
+            on('goToDecorInvoiceViewBtn', function () {
+                if (activeDecorProjectId) loadDecorInvoiceToEditor(activeDecorProjectId);
+                showPage('decorPage');
+                const invSec = $('decorInvoiceSection');
+                if (invSec) invSec.scrollIntoView({ behavior: 'smooth' });
             });
 
-            const backToMainFromReports = document.getElementById('backToMainFromReports');
-            if(backToMainFromReports) backToMainFromReports.onclick = () => showPage('mainPage');
+            on('applyReportFilter', generateReports);
+            on('reportPeriodType', handlePeriodTypeChange, 'onchange');
+            on('saveCompanyNameBtn', saveCompanyName);
+            on('updatePasswordBtn', updateUserPassword);
+            on('logoInput', previewAndSaveLogo, 'onchange');
+            on('removeLogoBtn', removeLogo);
+            on('saveNewUserBtn', addNewUser);
+            on('searchProjectInput', filterProjects, 'onkeyup');
+            on('refreshProjectsBtn', loadFromServer);
+            on('refreshDecorBtn', loadFromServer);
+            on('saveNewDecorProjectBtn', saveNewDecorProjectFromModal);
+            on('saveDecorDetailItemBtn', addDecorDetailItemFromModal);
+            on('searchDecorDetailItemInput', filterDecorDetailItems, 'onkeyup');
+            on('saveDecDetailPaidBtn', saveDecorDetailPaid);
+            on('saveDecDetailNotesBtn', saveDecorDetailNotes);
+            on('saveProjectBtn', saveProject);
+            on('searchMaterialInput', filterMaterials, 'onkeyup');
+            on('saveMaterialBtn', addNewMaterial);
+            on('addDecorItemBtn', addDecorItem);
+            on('updateDecorInvoiceBtn', () => generateDecorInvoice(false));
+            on('decPaid', () => generateDecorInvoice(true), 'oninput');
+            on('sendWhatsAppBtn', sendWhatsApp);
+            on('fpSaveBtn', saveForcedPassword);
+            on('fpLogoutBtn', doLogout);
 
-            const backToMainFromSettings = document.getElementById('backToMainFromSettings');
-            if(backToMainFromSettings) backToMainFromSettings.onclick = () => showPage('mainPage');
-
-            const backToMainFromContracting = document.getElementById('backToMainFromContracting');
-            if(backToMainFromContracting) backToMainFromContracting.onclick = () => showPage('mainPage');
-
-            const backToContractingFromDetails = document.getElementById('backToContractingFromDetails');
-            if(backToContractingFromDetails) backToContractingFromDetails.onclick = () => showPage('contractingPage');
-
-            const backToMainFromDecor = document.getElementById('backToMainFromDecor');
-            if(backToMainFromDecor) backToMainFromDecor.onclick = () => showPage('mainPage');
-
-            const backToDecorFromDetails = document.getElementById('backToDecorFromDetails');
-            if(backToDecorFromDetails) backToDecorFromDetails.onclick = () => showPage('decorPage');
-
-            const goToDecorInvoiceViewBtn = document.getElementById('goToDecorInvoiceViewBtn');
-            if(goToDecorInvoiceViewBtn) {
-                goToDecorInvoiceViewBtn.onclick = function() {
-                    if (activeDecorProjectId) {
-                        loadDecorInvoiceToEditor(activeDecorProjectId);
-                    }
-                    showPage('decorPage');
-                    const invSec = document.getElementById('decorInvoiceSection');
-                    if (invSec) invSec.scrollIntoView({ behavior: 'smooth' });
-                };
-            }
-
-            const applyReportFilter = document.getElementById('applyReportFilter');
-            if(applyReportFilter) applyReportFilter.onclick = generateReports;
-
-            const reportPeriodType = document.getElementById('reportPeriodType');
-            if(reportPeriodType) reportPeriodType.onchange = handlePeriodTypeChange;
-            
-            const saveCompanyNameBtn = document.getElementById('saveCompanyNameBtn');
-            if(saveCompanyNameBtn) saveCompanyNameBtn.onclick = saveCompanyName;
-
-            const updatePasswordBtn = document.getElementById('updatePasswordBtn');
-            if(updatePasswordBtn) updatePasswordBtn.onclick = updateUserPassword;
-
-            const logoInput = document.getElementById('logoInput');
-            if(logoInput) logoInput.onchange = previewAndSaveLogo;
-
-            const removeLogoBtn = document.getElementById('removeLogoBtn');
-            if(removeLogoBtn) removeLogoBtn.onclick = removeLogo;
-
-            const saveNewUserBtn = document.getElementById('saveNewUserBtn');
-            if(saveNewUserBtn) saveNewUserBtn.onclick = addNewUser;
-
-            const searchProjectInput = document.getElementById('searchProjectInput');
-            if(searchProjectInput) searchProjectInput.onkeyup = filterProjects;
-
-            const refreshProjectsBtn = document.getElementById('refreshProjectsBtn');
-            if(refreshProjectsBtn) {
-                refreshProjectsBtn.disabled = false;
-                refreshProjectsBtn.classList.remove('disabled', 'is-loading');
-                refreshProjectsBtn.onclick = function() {
-                    initLocalData();
-                    filterProjects();
-                    resetRefreshButtonState();
-                    fetchDataFromCloud(true);
-                };
-            }
-
-            const refreshDecorBtn = document.getElementById('refreshDecorBtn');
-            if(refreshDecorBtn) {
-                refreshDecorBtn.disabled = false;
-                refreshDecorBtn.classList.remove('disabled', 'is-loading');
-                refreshDecorBtn.onclick = function() {
-                    initLocalData();
-                    renderDecorProjectsList();
-                    resetRefreshButtonState();
-                    fetchDataFromCloud(true);
-                };
-            }
-
-            const saveNewDecorProjectBtn = document.getElementById('saveNewDecorProjectBtn');
-            if(saveNewDecorProjectBtn) saveNewDecorProjectBtn.onclick = saveNewDecorProjectFromModal;
-
-            const saveDecorDetailItemBtn = document.getElementById('saveDecorDetailItemBtn');
-            if(saveDecorDetailItemBtn) saveDecorDetailItemBtn.onclick = addDecorDetailItemFromModal;
-
-            const searchDecorDetailItemInput = document.getElementById('searchDecorDetailItemInput');
-            if(searchDecorDetailItemInput) searchDecorDetailItemInput.onkeyup = filterDecorDetailItems;
-
-            const saveDecDetailPaidBtn = document.getElementById('saveDecDetailPaidBtn');
-            if(saveDecDetailPaidBtn) saveDecDetailPaidBtn.onclick = saveDecorDetailPaid;
-
-            const saveDecDetailNotesBtn = document.getElementById('saveDecDetailNotesBtn');
-            if(saveDecDetailNotesBtn) saveDecDetailNotesBtn.onclick = saveDecorDetailNotes;
-
-            const saveProjectBtn = document.getElementById('saveProjectBtn');
-            if(saveProjectBtn) saveProjectBtn.onclick = saveProject;
-
-            const searchMaterialInput = document.getElementById('searchMaterialInput');
-            if(searchMaterialInput) searchMaterialInput.onkeyup = filterMaterials;
-
-            const saveMaterialBtn = document.getElementById('saveMaterialBtn');
-            if(saveMaterialBtn) saveMaterialBtn.onclick = addNewMaterial;
-
-            const addDecorItemBtn = document.getElementById('addDecorItemBtn');
-            if(addDecorItemBtn) addDecorItemBtn.onclick = addDecorItem;
-
-            const updateDecorInvoiceBtn = document.getElementById('updateDecorInvoiceBtn');
-            if(updateDecorInvoiceBtn) updateDecorInvoiceBtn.onclick = () => generateDecorInvoice(false);
-
-            const decPaid = document.getElementById('decPaid');
-            if(decPaid) decPaid.oninput = () => generateDecorInvoice(false);
-
-            const sendWhatsAppBtn = document.getElementById('sendWhatsAppBtn');
-            if(sendWhatsAppBtn) sendWhatsAppBtn.onclick = sendWhatsApp;
-
-            checkSession();
-            renderProjects();
-            fetchDataFromCloud(false);
+            initSession();
         });
 
-        function resetRefreshButtonState() {
-            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
-                const btn = document.getElementById(id);
-                if (!btn) return;
-                btn.disabled = false;
-                btn.classList.remove('disabled', 'is-loading');
-                btn.innerHTML = '<i class="fas fa-sync me-1"></i> ' + (currentLang === 'ar' ? 'تحديث' : 'Refresh');
-            });
-            if (cloudSyncTimer) {
-                clearTimeout(cloudSyncTimer);
-                cloudSyncTimer = null;
+        async function initSession() {
+            if (!authToken) { showPage('loginPage'); return; }
+            const ok = await loadFromServer();
+            if (ok) startSession(); else showPage('loginPage');
+        }
+
+        function startSession() {
+            applyUserPermissions();
+            renderLogo();
+            renderCompanyTitles();
+            showPage('mainPage');
+            if (currentUser && currentUser.mustChange) {
+                ['fpOld', 'fpNew', 'fpConfirm'].forEach(id => { $(id).value = ''; });
+                bootstrap.Modal.getOrCreateInstance($('forcePassModal')).show();
             }
         }
 
-        function setRefreshButtonLoading() {
-            ['refreshProjectsBtn', 'refreshDecorBtn'].forEach(id => {
-                const btn = document.getElementById(id);
-                if (!btn) return;
-                btn.disabled = false;
-                btn.classList.remove('disabled');
-                btn.classList.add('is-loading');
-                btn.innerHTML = '<i class="fas fa-sync fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري التحديث...' : 'Updating...');
-            });
-            if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
-            cloudSyncTimer = setTimeout(() => {
-                resetRefreshButtonState();
-            }, 6000);
+        function clearSession() {
+            authToken = '';
+            localStorage.removeItem('app_token');
+            currentUser = null;
+            dbData.projects = []; dbData.decorInvoices = []; dbData.users = [];
+            const m = bootstrap.Modal.getInstance($('forcePassModal'));
+            if (m) m.hide();
+            showPage('loginPage');
         }
 
+        async function doLogin() {
+            const u = $('loginUsername').value.trim();
+            const p = $('loginPassword').value;
+            if (!u || !p) {
+                alert(tr('يرجى إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور', 'Please enter email/username and password'));
+                return;
+            }
+            const btn = $('loginSubmitBtn');
+            btn.disabled = true;
+            const res = await api('login', { username: u, password: p });
+            btn.disabled = false;
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            authToken = res.token;
+            localStorage.setItem('app_token', authToken);
+            currentUser = res.user;
+            applyServerData(res.data);
+            $('loginPassword').value = '';
+            refreshViews();
+            startSession();
+        }
+
+        async function doLogout() {
+            if (authToken) await api('logout');
+            clearSession();
+            $('loginUsername').value = '';
+            $('loginPassword').value = '';
+        }
+
+        async function saveForcedPassword() {
+            const oldP = $('fpOld').value;
+            const newP = $('fpNew').value;
+            const conf = $('fpConfirm').value;
+            if (newP.length < 6) { alert(errorText('weak_password')); return; }
+            if (newP !== conf) { alert(tr('كلمة المرور وتأكيدها غير متطابقين', 'Passwords do not match')); return; }
+            const res = await api('changePassword', { target: currentUser.username, oldPassword: oldP, newPassword: newP });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            currentUser.mustChange = false;
+            bootstrap.Modal.getOrCreateInstance($('forcePassModal')).hide();
+            alert(tr('تم تغيير كلمة المرور بنجاح', 'Password changed successfully'));
+        }
+
+        // ===== اللغة =====
         function toggleLanguage() {
             currentLang = (currentLang === 'ar') ? 'en' : 'ar';
             localStorage.setItem('app_lang', currentLang);
             applyLanguage(currentLang);
-            resetRefreshButtonState();
-            filterProjects();
-            renderDecorProjectsList();
+            setRefreshLoading(false);
+            refreshViews();
         }
 
         function applyLanguage(lang) {
-            const htmlRoot = document.getElementById('htmlRoot');
-            const bootstrapCSS = document.getElementById('bootstrapCSS');
-
-            if(lang === 'en') {
+            const htmlRoot = $('htmlRoot');
+            const bootstrapCSS = $('bootstrapCSS');
+            if (lang === 'en') {
                 htmlRoot.setAttribute('lang', 'en');
                 htmlRoot.setAttribute('dir', 'ltr');
                 bootstrapCSS.href = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css";
@@ -856,496 +928,271 @@
                 bootstrapCSS.href = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css";
                 document.querySelectorAll('.lang-toggle-text').forEach(el => el.innerText = 'English');
             }
-
             const t = translations[lang];
             document.querySelectorAll('[data-lang]').forEach(el => {
                 const key = el.getAttribute('data-lang');
-                if(t[key]) el.innerText = t[key];
+                if (t[key]) el.innerText = t[key];
             });
         }
 
-        function checkAndClear() {
-            const savedVersion = localStorage.getItem('app_system_version');
-            if (savedVersion !== CURRENT_APP_VERSION) {
-                let oldLogo = "";
-                let oldName = "منارة وادي العين";
-                let oldUsers = [];
-                let oldProjects = [];
-                let oldDecor = [];
-                try {
-                    const existing = JSON.parse(localStorage.getItem('app_system_db'));
-                    if(existing) {
-                        oldLogo = existing.logo || "";
-                        oldName = existing.companyName || "منارة وادي العين";
-                        oldUsers = Array.isArray(existing.users) ? existing.users : [];
-                        oldProjects = Array.isArray(existing.projects) ? existing.projects : [];
-                        oldDecor = Array.isArray(existing.decorInvoices) ? existing.decorInvoices : [];
-                    }
-                } catch(e) {}
-
-                localStorage.setItem('app_system_version', CURRENT_APP_VERSION);
-                
-                dbData.logo = oldLogo;
-                dbData.companyName = oldName;
-                if(oldUsers.length > 0) dbData.users = oldUsers;
-                if(oldProjects.length > 0) dbData.projects = oldProjects;
-                if(oldDecor.length > 0) dbData.decorInvoices = oldDecor;
-                
-                localStorage.setItem('app_system_db', JSON.stringify(dbData));
-            }
-        }
-
-        function parseListSafe(val) {
-            if (Array.isArray(val)) return val;
-            if (typeof val === 'string' && val.trim()) {
-                try {
-                    const parsed = JSON.parse(val);
-                    if (Array.isArray(parsed)) return parsed;
-                    if (parsed && typeof parsed === 'object') {
-                        if (Array.isArray(parsed.projects)) return parsed.projects;
-                    }
-                } catch(e) { return []; }
-            }
-            return [];
-        }
-
-        function extractProjectsFromPayload(payload) {
-            if (!payload) return [];
-            if (typeof payload === 'string') {
-                try { payload = JSON.parse(payload); } catch(e) { return []; }
-            }
-            if (Array.isArray(payload)) return payload;
-            if (typeof payload === 'object') {
-                const candidateKeys = ['projects', 'contractingProjects', 'buildingProjects', 'data', 'dbData', 'payload'];
-                for (let i = 0; i < candidateKeys.length; i++) {
-                    const key = candidateKeys[i];
-                    if (payload[key] !== undefined) {
-                        if (Array.isArray(payload[key])) {
-                            const looksLikeProjects = payload[key].some(item => item && typeof item === 'object' && ('name' in item || 'total' in item || 'civilId' in item));
-                            if (looksLikeProjects || key !== 'data') return payload[key];
-                        } else if (typeof payload[key] === 'object' || typeof payload[key] === 'string') {
-                            const nested = extractProjectsFromPayload(payload[key]);
-                            if (nested.length > 0) return nested;
-                        }
-                    }
-                }
-            }
-            return [];
-        }
-
-        function initLocalData() {
-            try {
-                const localSaved = localStorage.getItem('app_system_db');
-                if (localSaved) {
-                    const parsed = JSON.parse(localSaved);
-                    if(parsed && typeof parsed === 'object') {
-                        const localProjects = extractProjectsFromPayload(parsed);
-                        const localDecor = parseListSafe(parsed.decorInvoices);
-                        const localUsers = parseListSafe(parsed.users);
-                        if(localProjects.length > 0 || !Array.isArray(dbData.projects) || dbData.projects.length === 0) {
-                            dbData.projects = localProjects;
-                        }
-                        if(localDecor.length > 0 || !Array.isArray(dbData.decorInvoices) || dbData.decorInvoices.length === 0) {
-                            dbData.decorInvoices = localDecor;
-                        }
-                        if(localUsers.length > 0) dbData.users = localUsers;
-                        if(parsed.logo) dbData.logo = parsed.logo;
-                        if(parsed.companyName) dbData.companyName = parsed.companyName;
-                    }
-                }
-            } catch(e) {}
-        }
-
-        function fetchDataFromCloud(showAlertOnDone = false) {
-            const statusEl = document.getElementById('syncStatus');
-            const debugEl = document.getElementById('contractingDebugInfo');
-            if(statusEl) statusEl.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> ' + (currentLang === 'ar' ? 'جاري المزامنة...' : 'Syncing...');
-            setRefreshButtonLoading();
-
-            const oldScript = document.getElementById('jsonpScript');
-            if(oldScript) oldScript.remove();
-
-            window.handleCloudData = function(data) {
-                try {
-                    if(data) {
-                        const parsedObj = typeof data === 'string' ? JSON.parse(data) : data;
-                        const cloudProjects = extractProjectsFromPayload(parsedObj);
-                        const cloudDecor = parseListSafe(parsedObj && parsedObj.decorInvoices);
-                        const cloudUsers = parseListSafe(parsedObj && parsedObj.users);
-
-                        if(cloudProjects.length > 0) {
-                            dbData.projects = cloudProjects;
-                        }
-                        if(cloudDecor.length > 0) {
-                            dbData.decorInvoices = cloudDecor;
-                        }
-                        if(cloudUsers.length > 0) {
-                            dbData.users = cloudUsers;
-                        }
-                        if(parsedObj && parsedObj.logo) dbData.logo = parsedObj.logo;
-                        if(parsedObj && parsedObj.companyName) dbData.companyName = parsedObj.companyName;
-
-                        if (debugEl) {
-                            const keysList = parsedObj && typeof parsedObj === 'object' ? Object.keys(parsedObj).join(', ') : typeof parsedObj;
-                            debugEl.textContent = `حالة السحابة: تم استلام (${cloudProjects.length}) مشروع | المفاتيح المستلمة: [${keysList}]`;
-                        }
-
-                        localStorage.setItem('app_system_db', JSON.stringify(dbData));
-                    }
-                    if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل ومحدث' : 'Connected & Synced');
-                    filterProjects();
-                    renderDecorProjectsList();
-                    if (activeDecorProjectId) renderDecorProjectDetailsStats();
-                    renderLogo();
-                    renderCompanyTitles();
-                    populatePasswordUserSelect();
-                } catch(err) {
-                    if (debugEl) debugEl.textContent = `خطأ أثناء قراءة بيانات السحابة: ${err.message}`;
-                } finally {
-                    resetRefreshButtonState();
-                }
-            };
-
-            const script = document.createElement('script');
-            script.id = 'jsonpScript';
-            script.src = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'callback=handleCloudData&_t=' + Date.now();
-            script.onerror = function() {
-                if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + (currentLang === 'ar' ? 'متصل (محلي)' : 'Connected (Local)');
-                if (debugEl) debugEl.textContent = 'تعذر الاتصال المباشر برابط السكريبت، يتم عرض البيانات المحلية إن وجدت.';
-                filterProjects();
-                renderDecorProjectsList();
-                resetRefreshButtonState();
-            };
-            document.body.appendChild(script);
-        }
-
-        function saveDataToDrive() {
-            localStorage.setItem('app_system_db', JSON.stringify(dbData));
-            const syncPayload = Object.assign({}, dbData, { _timestamp: Date.now() });
-            fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(syncPayload)
-            }).catch(() => {});
-        }
-
+        // ===== التنقل =====
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-            const target = document.getElementById(pageId);
-            if(target) target.classList.add('active');
-            
-            if(pageId === 'contractingPage') {
-                resetRefreshButtonState();
-                filterProjects();
-            }
-            if(pageId === 'decorPage') {
-                resetRefreshButtonState();
-                renderDecorProjectsList();
-            }
-            if(pageId === 'decorProjectDetailsPage') {
-                renderDecorProjectDetailsStats();
-            }
-            if(pageId === 'usersManagementPage') {
-                renderUsersList();
-                populatePasswordUserSelect();
-            }
-            if(pageId === 'reportsPage') generateReports();
+            const target = $(pageId);
+            if (target) target.classList.add('active');
+
+            if (pageId === 'contractingPage') filterProjects();
+            if (pageId === 'decorPage') renderDecorProjectsList();
+            if (pageId === 'decorProjectDetailsPage') renderDecorProjectDetailsStats();
+            if (pageId === 'usersManagementPage') { renderUsersList(); populatePasswordUserSelect(); }
+            if (pageId === 'reportsPage') generateReports();
         }
 
-        function doLogin() {
-            const uInput = document.getElementById('loginUsername').value.trim();
-            const pInput = document.getElementById('loginPassword').value.trim();
+        // ===== الصلاحيات والمستخدمون =====
+        function applyUserPermissions() {
+            if (!currentUser) return;
+            const isAdmin = currentUser.role === 'admin';
+            const adminBtn = $('adminUsersBtn');
+            const reportsBtn = $('adminReportsBtn');
+            if (adminBtn) adminBtn.classList.toggle('d-none', !isAdmin);
+            if (reportsBtn) reportsBtn.classList.toggle('d-none', !isAdmin);
 
-            if(!uInput || !pInput) {
-                alert(currentLang === 'ar' ? 'يرجى إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور' : 'Please enter email/username and password');
-                return;
-            }
-
-            const normalizedInput = uInput.toLowerCase();
-            let matchedUser = null;
-
-            if(dbData && dbData.users && Array.isArray(dbData.users)) {
-                matchedUser = dbData.users.find(u => {
-                    const matchUser = u.username && u.username.toLowerCase() === normalizedInput;
-                    const matchEmail = u.email && u.email.toLowerCase() === normalizedInput;
-                    return (matchUser || matchEmail) && u.password === pInput;
-                });
-            }
-
-            if(!matchedUser && normalizedInput === 'admin' && pInput === '123') {
-                matchedUser = { username: 'admin', email: '', password: '123', role: 'admin', perms: { contracting: true, decor: true, edit: true, delete: true } };
-            }
-
-            if(!matchedUser) {
-                alert(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة، تأكد من البريد الإلكتروني أو اسم المستخدم وكلمة المرور' : 'Invalid login credentials');
-                return;
-            }
-
-            currentUser = matchedUser;
-            localStorage.setItem('app_user', currentUser.username);
-            applyUserPermissions();
-            showPage('mainPage');
-        }
-
-        function doLogout() {
-            localStorage.removeItem('app_user');
-            currentUser = null;
-            const uField = document.getElementById('loginUsername');
-            const pField = document.getElementById('loginPassword');
-            if(uField) uField.value = '';
-            if(pField) pField.value = '';
-            showPage('loginPage');
-        }
-
-        function checkSession() {
-            const savedUsername = localStorage.getItem('app_user');
-            if (savedUsername) {
-                const found = (dbData.users || []).find(u => u.username === savedUsername || (u.email && u.email.toLowerCase() === savedUsername.toLowerCase()));
-                if(found) {
-                    currentUser = found;
-                    applyUserPermissions();
-                    showPage('mainPage');
-                    return;
-                }
-            }
-            showPage('loginPage');
+            const navC = $('navContractingCard');
+            const navD = $('navDecorCard');
+            if (navC) navC.style.display = can('contracting') ? 'block' : 'none';
+            if (navD) navD.style.display = can('decor') ? 'block' : 'none';
         }
 
         function populatePasswordUserSelect() {
-            const select = document.getElementById('changePassTargetUser');
+            const select = $('changePassTargetUser');
             if (!select) return;
             select.innerHTML = '';
             (dbData.users || []).forEach(u => {
                 const option = document.createElement('option');
                 option.value = u.username;
                 option.textContent = u.email ? `${u.username} (${u.email})` : u.username;
-                if (currentUser && currentUser.username === u.username) {
-                    option.selected = true;
-                }
+                if (currentUser && currentUser.username === u.username) option.selected = true;
                 select.appendChild(option);
             });
         }
 
-        function updateUserPassword() {
-            const select = document.getElementById('changePassTargetUser');
-            const newPassEl = document.getElementById('newAccountPassword');
-            const confirmPassEl = document.getElementById('confirmAccountPassword');
-            if (!select || !newPassEl || !confirmPassEl) return;
+        async function updateUserPassword() {
+            const target = $('changePassTargetUser').value;
+            const newPass = $('newAccountPassword').value;
+            const confirmPass = $('confirmAccountPassword').value;
 
-            const targetUsername = select.value;
-            const newPass = newPassEl.value.trim();
-            const confirmPass = confirmPassEl.value.trim();
+            if (!newPass) { alert(tr('يرجى إدخال كلمة المرور الجديدة', 'Please enter a new password')); return; }
+            if (newPass.length < 6) { alert(errorText('weak_password')); return; }
+            if (newPass !== confirmPass) { alert(tr('كلمة المرور وتأكيدها غير متطابقين', 'Passwords do not match')); return; }
 
-            if (!newPass) {
-                alert(currentLang === 'ar' ? 'يرجى إدخال كلمة المرور الجديدة' : 'Please enter a new password');
-                return;
-            }
-            if (newPass !== confirmPass) {
-                alert(currentLang === 'ar' ? 'كلمة المرور وتأكيدها غير متطابقين' : 'Passwords do not match');
-                return;
-            }
-
-            const userObj = (dbData.users || []).find(u => u.username === targetUsername);
-            if (!userObj) return;
-
-            userObj.password = newPass;
-            if (currentUser && currentUser.username === targetUsername) {
-                currentUser.password = newPass;
-            }
-
-            saveDataToDrive();
-            newPassEl.value = '';
-            confirmPassEl.value = '';
-            alert(currentLang === 'ar' ? 'تم تحديث كلمة المرور وحفظها بنجاح' : 'Password updated and saved successfully');
+            const res = await api('changePassword', { target: target, newPassword: newPass });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            $('newAccountPassword').value = '';
+            $('confirmAccountPassword').value = '';
+            alert(tr('تم تحديث كلمة المرور وحفظها بنجاح', 'Password updated and saved successfully'));
         }
 
-        function applyUserPermissions() {
-            if(!currentUser) return;
-            const adminBtn = document.getElementById('adminUsersBtn');
-            const reportsBtn = document.getElementById('adminReportsBtn');
+        async function addNewUser() {
+            const username = $('newUsername').value.trim();
+            const email = $('newUserEmail').value.trim();
+            const password = $('newPassword').value;
+            if (!username || password.length < 6) { alert(errorText('invalid_user_data')); return; }
 
-            if(currentUser.role === 'admin') {
-                if(adminBtn) adminBtn.classList.remove('d-none');
-                if(reportsBtn) reportsBtn.classList.remove('d-none');
-            } else {
-                if(adminBtn) adminBtn.classList.add('d-none');
-                if(reportsBtn) reportsBtn.classList.add('d-none');
-            }
+            const res = await api('addUser', {
+                username: username, email: email, password: password,
+                perms: {
+                    contracting: $('permContracting').checked,
+                    decor: $('permDecor').checked,
+                    edit: $('permEdit').checked,
+                    delete: $('permDelete').checked
+                }
+            });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            applyServerData(res.data);
+            renderUsersList();
+            populatePasswordUserSelect();
+            $('newUsername').value = '';
+            $('newUserEmail').value = '';
+            $('newPassword').value = '';
+        }
 
-            const navC = document.getElementById('navContractingCard');
-            const navD = document.getElementById('navDecorCard');
-            if(navC) navC.style.display = (currentUser.perms && currentUser.perms.contracting) ? 'block' : 'none';
-            if(navD) navD.style.display = (currentUser.perms && currentUser.perms.decor) ? 'block' : 'none';
-
-            renderLogo();
-            renderCompanyTitles();
+        async function deleteUser(username) {
+            if (!confirm(tr('هل أنت متأكد من حذف المستخدم؟ ', 'Are you sure you want to delete this user? ') + username)) return;
+            const res = await api('deleteUser', { username: username });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            applyServerData(res.data);
+            renderUsersList();
             populatePasswordUserSelect();
         }
 
-        function saveCompanyName() {
-            const val = document.getElementById('companyNameInput').value.trim();
-            if(!val) return;
-            dbData.companyName = val;
+        function renderUsersList() {
+            const table = $('usersTableBody');
+            if (!table) return;
+            table.innerHTML = '';
+            (dbData.users || []).forEach(u => {
+                const p = u.perms || {};
+                const badges = [
+                    p.contracting ? tr('مقاولات', 'Contracting') : '',
+                    p.decor ? tr('ديكور', 'Decor') : '',
+                    p.edit ? tr('تعديل', 'Edit') : '',
+                    p.delete ? tr('حذف', 'Delete') : ''
+                ].filter(Boolean).map(b => `<span class="badge bg-light text-dark border me-1">${esc(b)}</span>`).join('');
+                table.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${esc(u.username)}${u.email ? `<div class="small text-muted fw-normal">${esc(u.email)}</div>` : ''}</td>
+                        <td><span class="badge ${u.role === 'admin' ? 'bg-danger' : 'bg-secondary'}">${esc(u.role)}</span></td>
+                        <td class="small">${badges}</td>
+                        <td>${u.role !== 'admin' ? `<button type="button" class="btn btn-danger btn-sm" data-u="${esc(u.username)}" onclick="deleteUser(this.dataset.u)">${tr('حذف', 'Delete')}</button>` : '-'}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ===== هوية الشركة =====
+        async function saveCompanyName() {
+            const val = $('companyNameInput').value.trim();
+            if (!val) return;
+            const res = await api('saveSettings', { companyName: val });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            applyServerData(res.data);
             renderCompanyTitles();
-            saveDataToDrive();
-            alert(currentLang === 'ar' ? 'تم تحديث اسم الشركة بنجاح' : 'Company name updated successfully');
+            alert(tr('تم تحديث اسم الشركة بنجاح', 'Company name updated successfully'));
         }
 
         function renderCompanyTitles() {
             const name = dbData.companyName || "منارة وادي العين";
-            const hComp = document.getElementById('headerCompanyName');
-            const lComp = document.getElementById('loginCompanyNameDisplay');
-            const rComp = document.getElementById('reportCompanyTitle');
-            const cInput = document.getElementById('companyNameInput');
-
-            if(hComp) hComp.innerHTML = `<i class="fas fa-hard-hat me-2"></i>${name}`;
-            if(lComp) lComp.innerText = name;
-            if(rComp) rComp.innerText = name;
-            if(cInput) cInput.value = dbData.companyName || "";
+            const hComp = $('headerCompanyName');
+            const lComp = $('loginCompanyNameDisplay');
+            const rComp = $('reportCompanyTitle');
+            const cInput = $('companyNameInput');
+            if (hComp) hComp.innerHTML = `<i class="fas fa-hard-hat me-2"></i>${esc(name)}`;
+            if (lComp) lComp.innerText = name;
+            if (rComp) rComp.innerText = name;
+            if (cInput && document.activeElement !== cInput) cInput.value = dbData.companyName || "";
         }
 
         function previewAndSaveLogo(event) {
             const file = event.target.files[0];
             if (!file) return;
+            if (file.size > 400 * 1024) {
+                alert(tr('حجم الشعار يجب ألا يتجاوز 400 كيلوبايت', 'Logo must be under 400 KB'));
+                event.target.value = '';
+                return;
+            }
             const reader = new FileReader();
-            reader.onload = function(e) {
-                dbData.logo = e.target.result;
+            reader.onload = async function (e) {
+                const res = await api('saveSettings', { logo: e.target.result });
+                if (!res.ok) { alert(errorText(res.error)); return; }
+                applyServerData(res.data);
                 renderLogo();
-                saveDataToDrive();
             };
             reader.readAsDataURL(file);
         }
 
-        function removeLogo() {
-            dbData.logo = "";
+        async function removeLogo() {
+            const res = await api('saveSettings', { logo: '' });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            applyServerData(res.data);
             renderLogo();
-            saveDataToDrive();
         }
 
         function renderLogo() {
             const logoSrc = dbData.logo || "";
-            const hLogo = document.getElementById('headerLogo');
-            const lLogo = document.getElementById('loginCompanyLogo');
-            const dIcon = document.getElementById('defaultLoginIcon');
-            const pLogo = document.getElementById('logoPreview');
-            const noLogoText = document.getElementById('noLogoText');
-            
-            const invoiceLogoImg = document.getElementById('invoiceLogoDisplay');
-            const invoicePlaceholder = document.getElementById('invoiceLogoPlaceholder');
+            const hLogo = $('headerLogo');
+            const lLogo = $('loginCompanyLogo');
+            const dIcon = $('defaultLoginIcon');
+            const pLogo = $('logoPreview');
+            const noLogoText = $('noLogoText');
+            const invoiceLogoImg = $('invoiceLogoDisplay');
+            const invoicePlaceholder = $('invoiceLogoPlaceholder');
 
             if (logoSrc) {
-                if(hLogo) { hLogo.src = logoSrc; hLogo.classList.remove('d-none'); }
-                if(lLogo) { lLogo.src = logoSrc; lLogo.classList.remove('d-none'); }
-                if(dIcon) dIcon.classList.add('d-none');
-                if(pLogo) { pLogo.src = logoSrc; pLogo.classList.remove('d-none'); }
-                if(noLogoText) noLogoText.classList.add('d-none');
-
-                if(invoiceLogoImg) { invoiceLogoImg.src = logoSrc; invoiceLogoImg.classList.remove('d-none'); }
-                if(invoicePlaceholder) invoicePlaceholder.classList.add('d-none');
+                if (hLogo) { hLogo.src = logoSrc; hLogo.classList.remove('d-none'); }
+                if (lLogo) { lLogo.src = logoSrc; lLogo.classList.remove('d-none'); }
+                if (dIcon) dIcon.classList.add('d-none');
+                if (pLogo) { pLogo.src = logoSrc; pLogo.classList.remove('d-none'); }
+                if (noLogoText) noLogoText.classList.add('d-none');
+                if (invoiceLogoImg) { invoiceLogoImg.src = logoSrc; invoiceLogoImg.classList.remove('d-none'); }
+                if (invoicePlaceholder) invoicePlaceholder.classList.add('d-none');
             } else {
-                if(hLogo) hLogo.classList.add('d-none');
-                if(lLogo) lLogo.classList.add('d-none');
-                if(dIcon) dIcon.classList.remove('d-none');
-                if(pLogo) pLogo.classList.add('d-none');
-                if(noLogoText) noLogoText.classList.remove('d-none');
-
-                if(invoiceLogoImg) invoiceLogoImg.classList.add('d-none');
-                if(invoicePlaceholder) invoicePlaceholder.classList.remove('d-none');
+                if (hLogo) hLogo.classList.add('d-none');
+                if (lLogo) lLogo.classList.add('d-none');
+                if (dIcon) dIcon.classList.remove('d-none');
+                if (pLogo) pLogo.classList.add('d-none');
+                if (noLogoText) noLogoText.classList.remove('d-none');
+                if (invoiceLogoImg) invoiceLogoImg.classList.add('d-none');
+                if (invoicePlaceholder) invoicePlaceholder.classList.remove('d-none');
             }
         }
 
+        // ===== قسم الديكور =====
         function openNewDecorModal() {
-            document.getElementById('modalDecClientName').value = '';
-            document.getElementById('modalDecCivilId').value = '';
-            document.getElementById('modalDecPhone').value = '';
-            document.getElementById('modalDecPaid').value = '0';
-            document.getElementById('modalDecNotes').value = '';
+            $('modalDecClientName').value = '';
+            $('modalDecCivilId').value = '';
+            $('modalDecPhone').value = '';
+            $('modalDecPaid').value = '0';
+            $('modalDecNotes').value = '';
         }
 
-        function saveNewDecorProjectFromModal() {
-            const clientName = document.getElementById('modalDecClientName').value.trim() || '-';
-            const civilId = document.getElementById('modalDecCivilId').value.trim();
-            const phone = document.getElementById('modalDecPhone').value.trim() || '-';
-            const paid = parseFloat(document.getElementById('modalDecPaid').value) || 0;
-            const notes = document.getElementById('modalDecNotes').value.trim() || '-';
+        function hideModal(id) {
+            const el = $(id);
+            if (!el) return;
+            const inst = bootstrap.Modal.getInstance(el);
+            if (inst) inst.hide();
+        }
 
-            if (!civilId) {
-                alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
-                return;
-            }
+        async function saveNewDecorProjectFromModal() {
+            const clientName = $('modalDecClientName').value.trim() || '-';
+            const civilId = $('modalDecCivilId').value.trim();
+            const phone = $('modalDecPhone').value.trim() || '-';
+            const paid = num($('modalDecPaid').value);
+            const notes = $('modalDecNotes').value.trim() || '-';
 
-            if (!dbData.decorInvoices) dbData.decorInvoices = [];
-            const newInvoice = {
-                id: Date.now(),
-                clientName,
-                civilId,
-                phone,
-                items: [],
-                total: 0,
-                paid,
-                notes,
-                date: new Date().toISOString()
-            };
+            if (!civilId) { alert(tr('⚠️ عذراً، الرقم المدني إلزامي!', '⚠️ Sorry, Civil ID is required!')); return; }
 
+            const newInvoice = { id: Date.now(), clientName, civilId, phone, items: [], total: 0, paid, notes, date: new Date().toISOString() };
             dbData.decorInvoices.push(newInvoice);
-            saveDataToDrive();
+            hideModal('newDecorProjectModal');
             renderDecorProjectsList();
-
-            const modalElement = document.getElementById('newDecorProjectModal');
-            if (modalElement) {
-                const modalInstance = bootstrap.Modal.getInstance(modalElement);
-                if (modalInstance) modalInstance.hide();
-            }
-
-            openDecorProjectDetails(newInvoice.id);
+            await saveDataToDrive();
+            if (dbData.decorInvoices.some(d => d.id == newInvoice.id)) openDecorProjectDetails(newInvoice.id);
         }
 
         function openDecorProjectDetails(id) {
             activeDecorProjectId = id;
             const project = (dbData.decorInvoices || []).find(d => d.id == id);
             if (!project) return;
-
-            const titleEl = document.getElementById('currentDecorProjectTitle');
-            if (titleEl) {
-                titleEl.innerText = `مشروع ديكور: ${project.clientName || '-'} (الرقم المدني: ${project.civilId || '-'})`;
-            }
-            const paidInput = document.getElementById('decDetailPaidInput');
-            if (paidInput) paidInput.value = parseFloat(project.paid || 0);
-            const notesInput = document.getElementById('decDetailNotesInput');
-            if (notesInput) notesInput.value = project.notes && project.notes !== '-' ? project.notes : '';
-
+            $('currentDecorProjectTitle').innerText = `مشروع ديكور: ${project.clientName || '-'} (الرقم المدني: ${project.civilId || '-'})`;
+            $('decDetailPaidInput').value = num(project.paid);
+            $('decDetailNotesInput').value = project.notes && project.notes !== '-' ? project.notes : '';
             renderDecorProjectDetailsStats();
             showPage('decorProjectDetailsPage');
         }
 
         function filterDecorDetailItems() {
-            const searchInput = document.getElementById('searchDecorDetailItemInput');
-            renderDecorProjectDetailsStats(searchInput ? searchInput.value.toLowerCase() : '');
+            const s = $('searchDecorDetailItemInput');
+            renderDecorProjectDetailsStats(s ? s.value.toLowerCase() : '');
         }
 
         function renderDecorProjectDetailsStats(query = "") {
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
-
             if (!Array.isArray(project.items)) project.items = [];
-            const totalGrand = project.items.reduce((sum, it) => sum + (parseFloat(it.total) || (parseFloat(it.qty || 0) * parseFloat(it.price || 0))), 0);
-            project.total = totalGrand;
-            const paidVal = parseFloat(project.paid || 0);
-            const remVal = totalGrand - paidVal;
 
-            document.getElementById('decDetailTotalVal').innerText = totalGrand + ' OMR';
-            document.getElementById('decDetailPaidVal').innerText = paidVal + ' OMR';
-            document.getElementById('decDetailRemainingVal').innerText = remVal + ' OMR';
+            const itemTotal = (it) => num(it.total) || (num(it.qty) * num(it.price));
+            const totalGrand = project.items.reduce((sum, it) => sum + itemTotal(it), 0);
+            const paidVal = num(project.paid);
 
-            const tbody = document.getElementById('decorDetailItemsTableBody');
+            $('decDetailTotalVal').innerText = totalGrand + ' OMR';
+            $('decDetailPaidVal').innerText = paidVal + ' OMR';
+            $('decDetailRemainingVal').innerText = (totalGrand - paidVal) + ' OMR';
+
+            const tbody = $('decorDetailItemsTableBody');
             if (!tbody) return;
             tbody.innerHTML = '';
 
             let items = project.items;
-            if (query) {
-                items = items.filter(it => it.desc && it.desc.toLowerCase().includes(query));
-            }
+            if (query) items = items.filter(it => it.desc && String(it.desc).toLowerCase().includes(query));
 
             if (items.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" class="text-muted py-3">لا توجد بنود أو مواد مضافة لهذا المشروع بعد.</td></tr>';
@@ -1353,127 +1200,114 @@
             }
 
             items.forEach((it, idx) => {
-                const itemTotal = parseFloat(it.total) || (parseFloat(it.qty || 0) * parseFloat(it.price || 0));
                 tbody.innerHTML += `
                     <tr>
                         <td>${idx + 1}</td>
-                        <td class="text-start fw-bold">${it.desc}</td>
-                        <td>${it.qty}</td>
-                        <td>${it.price} OMR</td>
-                        <td class="fw-bold text-primary">${itemTotal} OMR</td>
-                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteDecorDetailItem(${it.id})"><i class="fas fa-trash"></i> حذف</button></td>
+                        <td class="text-start fw-bold">${esc(it.desc)}</td>
+                        <td>${esc(it.qty)}</td>
+                        <td>${esc(it.price)} OMR</td>
+                        <td class="fw-bold text-primary">${itemTotal(it)} OMR</td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteDecorDetailItem(${Number(it.id)})"><i class="fas fa-trash"></i> حذف</button></td>
                     </tr>
                 `;
             });
         }
 
         function addDecorDetailItemFromModal() {
-            const desc = document.getElementById('detailItemDesc').value.trim();
-            const qty = parseFloat(document.getElementById('detailItemQty').value) || 0;
-            const price = parseFloat(document.getElementById('detailItemPrice').value) || 0;
+            if (!need('edit')) return;
+            const desc = $('detailItemDesc').value.trim();
+            const qty = num($('detailItemQty').value);
+            const price = num($('detailItemPrice').value);
 
             if (!desc || qty <= 0 || price <= 0) {
-                alert(currentLang === 'ar' ? 'يرجى تعبئة اسم البند والكمية والسعر بشكل صحيح' : 'Please fill item description, quantity and price correctly');
+                alert(tr('يرجى تعبئة اسم البند والكمية والسعر بشكل صحيح', 'Please fill item description, quantity and price correctly'));
                 return;
             }
-
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
             if (!Array.isArray(project.items)) project.items = [];
 
-            const total = qty * price;
-            project.items.push({ id: Date.now(), desc, qty, price, total });
-            project.total = project.items.reduce((sum, it) => sum + parseFloat(it.total || 0), 0);
+            project.items.push({ id: Date.now(), desc, qty, price, total: qty * price });
+            project.total = project.items.reduce((sum, it) => sum + num(it.total), 0);
 
-            saveDataToDrive();
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
+            saveDataToDrive();
 
-            document.getElementById('detailItemDesc').value = '';
-            document.getElementById('detailItemQty').value = '';
-            document.getElementById('detailItemPrice').value = '';
-
-            const modalElement = document.getElementById('addDecorDetailItemModal');
-            if (modalElement) {
-                const modalInstance = bootstrap.Modal.getInstance(modalElement);
-                if (modalInstance) modalInstance.hide();
-            }
+            $('detailItemDesc').value = '';
+            $('detailItemQty').value = '';
+            $('detailItemPrice').value = '';
+            hideModal('addDecorDetailItemModal');
         }
 
         function deleteDecorDetailItem(itemId) {
+            if (!need('edit')) return;
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project || !Array.isArray(project.items)) return;
-
             project.items = project.items.filter(it => it.id != itemId);
-            project.total = project.items.reduce((sum, it) => sum + parseFloat(it.total || 0), 0);
-
-            saveDataToDrive();
+            project.total = project.items.reduce((sum, it) => sum + num(it.total), 0);
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
+            saveDataToDrive();
         }
 
-        function saveDecorDetailPaid() {
+        async function saveDecorDetailPaid() {
+            if (!need('edit')) return;
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
-
-            const newPaid = parseFloat(document.getElementById('decDetailPaidInput').value) || 0;
-            project.paid = newPaid;
-            saveDataToDrive();
-            renderDecorProjectDetailsStats();
-            renderDecorProjectsList();
-            alert(currentLang === 'ar' ? 'تم حفظ المبلغ المدفوع بنجاح' : 'Paid amount saved successfully');
+            project.paid = num($('decDetailPaidInput').value);
+            await saveDataToDrive();
+            alert(tr('تم حفظ المبلغ المدفوع بنجاح', 'Paid amount saved successfully'));
         }
 
-        function saveDecorDetailNotes() {
+        async function saveDecorDetailNotes() {
+            if (!need('edit')) return;
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
-
-            const newNotes = document.getElementById('decDetailNotesInput').value.trim() || '-';
-            project.notes = newNotes;
-            saveDataToDrive();
-            alert(currentLang === 'ar' ? 'تم حفظ الملاحظات بنجاح' : 'Notes saved successfully');
+            project.notes = $('decDetailNotesInput').value.trim() || '-';
+            await saveDataToDrive();
+            alert(tr('تم حفظ الملاحظات بنجاح', 'Notes saved successfully'));
         }
 
         function loadDecorInvoiceToEditor(id) {
             const found = (dbData.decorInvoices || []).find(d => d.id == id);
             if (!found) return;
-
-            document.getElementById('activeDecorInvoiceId').value = found.id;
-            document.getElementById('decClientName').value = found.clientName && found.clientName !== '-' ? found.clientName : '';
-            document.getElementById('decCivilId').value = found.civilId || '';
-            document.getElementById('decClientPhone').value = found.phone && found.phone !== '-' ? found.phone : '';
-            document.getElementById('decPaid').value = found.paid || 0;
-            document.getElementById('decNotes').value = found.notes && found.notes !== '-' ? found.notes : '';
+            $('activeDecorInvoiceId').value = found.id;
+            $('decClientName').value = found.clientName && found.clientName !== '-' ? found.clientName : '';
+            $('decCivilId').value = found.civilId || '';
+            $('decClientPhone').value = found.phone && found.phone !== '-' ? found.phone : '';
+            $('decPaid').value = found.paid || 0;
+            $('decNotes').value = found.notes && found.notes !== '-' ? found.notes : '';
             currentDecorItems = Array.isArray(found.items) ? found.items.slice() : [];
-
             renderDecorItemsInputTable();
             generateDecorInvoice(true);
         }
 
         function deleteDecorInvoice(id) {
-            if (!confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف فاتورة/مشروع الديكور هذا؟' : 'Are you sure you want to delete this decor project/invoice?')) return;
+            if (!need('delete')) return;
+            if (!confirm(tr('هل أنت متأكد من حذف فاتورة/مشروع الديكور هذا؟', 'Are you sure you want to delete this decor project/invoice?'))) return;
             dbData.decorInvoices = (dbData.decorInvoices || []).filter(d => d.id != id);
-            if (document.getElementById('activeDecorInvoiceId').value == id) {
-                document.getElementById('activeDecorInvoiceId').value = '';
+            if ($('activeDecorInvoiceId').value == id) {
+                $('activeDecorInvoiceId').value = '';
                 currentDecorItems = [];
                 renderDecorItemsInputTable();
             }
             if (activeDecorProjectId == id) activeDecorProjectId = null;
-            saveDataToDrive();
             renderDecorProjectsList();
+            saveDataToDrive();
         }
 
         function renderDecorProjectsList(query = "") {
-            const list = document.getElementById('decorProjectsList');
+            const list = $('decorProjectsList');
             if (!list) return;
             list.innerHTML = '';
 
             let filtered = dbData.decorInvoices || [];
             if (query) {
                 filtered = filtered.filter(d =>
-                    (d.clientName && d.clientName.toLowerCase().includes(query)) ||
-                    (d.civilId && d.civilId.toLowerCase().includes(query)) ||
-                    (d.phone && d.phone.toLowerCase().includes(query))
+                    (d.clientName && String(d.clientName).toLowerCase().includes(query)) ||
+                    (d.civilId && String(d.civilId).toLowerCase().includes(query)) ||
+                    (d.phone && String(d.phone).toLowerCase().includes(query))
                 );
             }
 
@@ -1483,24 +1317,23 @@
             }
 
             filtered.forEach(d => {
-                const totalVal = parseFloat(d.total || 0);
-                const paidVal = parseFloat(d.paid || 0);
-                const remVal = totalVal - paidVal;
+                const totalVal = num(d.total);
+                const paidVal = num(d.paid);
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4">
                         <div class="card card-custom p-3 shadow-sm h-100">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="fw-bold text-dark mb-0">${d.clientName || '-'}</h5>
-                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteDecorInvoice(${d.id})" title="حذف"><i class="fas fa-trash"></i></button>
+                                <h5 class="fw-bold text-dark mb-0">${esc(d.clientName || '-')}</h5>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteDecorInvoice(${Number(d.id)})" title="حذف"><i class="fas fa-trash"></i></button>
                             </div>
-                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${d.civilId || '-'}</strong> | الهاتف: ${d.phone || '-'}</p>
+                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${esc(d.civilId || '-')}</strong> | الهاتف: ${esc(d.phone || '-')}</p>
                             <hr class="my-2">
                             <p class="text-muted mb-1">الإجمالي: ${totalVal} OMR</p>
                             <p class="text-success mb-1">المدفوع: ${paidVal} OMR</p>
-                            <p class="text-danger mb-3 fw-bold">المتبقي: ${remVal} OMR</p>
+                            <p class="text-danger mb-3 fw-bold">المتبقي: ${totalVal - paidVal} OMR</p>
                             <div class="d-flex gap-2 mt-auto">
-                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold" onclick="openDecorProjectDetails(${d.id})"><i class="fas fa-list-ul me-1"></i> التفاصيل والبنود</button>
-                                <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold" onclick="loadDecorInvoiceToEditor(${d.id})"><i class="fas fa-file-invoice me-1"></i> الفاتورة</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold" onclick="openDecorProjectDetails(${Number(d.id)})"><i class="fas fa-list-ul me-1"></i> التفاصيل والبنود</button>
+                                <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold" onclick="loadDecorInvoiceToEditor(${Number(d.id)})"><i class="fas fa-file-invoice me-1"></i> الفاتورة</button>
                             </div>
                         </div>
                     </div>
@@ -1509,22 +1342,18 @@
         }
 
         function addDecorItem() {
-            const desc = document.getElementById('itemDesc').value.trim();
-            const qty = parseFloat(document.getElementById('itemQty').value) || 0;
-            const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+            const desc = $('itemDesc').value.trim();
+            const qty = num($('itemQty').value);
+            const price = num($('itemPrice').value);
 
-            if(!desc || qty <= 0 || price <= 0) {
-                alert(currentLang === 'ar' ? 'يرجى تعبئة اسم المادة والكمية والسعر بشكل صحيح' : 'Please fill item name, quantity and price correctly');
+            if (!desc || qty <= 0 || price <= 0) {
+                alert(tr('يرجى تعبئة اسم المادة والكمية والسعر بشكل صحيح', 'Please fill item name, quantity and price correctly'));
                 return;
             }
-
-            const total = qty * price;
-            currentDecorItems.push({ id: Date.now(), desc, qty, price, total });
-
-            document.getElementById('itemDesc').value = '';
-            document.getElementById('itemQty').value = '';
-            document.getElementById('itemPrice').value = '';
-
+            currentDecorItems.push({ id: Date.now(), desc, qty, price, total: qty * price });
+            $('itemDesc').value = '';
+            $('itemQty').value = '';
+            $('itemPrice').value = '';
             renderDecorItemsInputTable();
             generateDecorInvoice(false);
         }
@@ -1536,304 +1365,230 @@
         }
 
         function renderDecorItemsInputTable() {
-            const tbody = document.getElementById('decorItemsInputTable');
-            if(!tbody) return;
+            const tbody = $('decorItemsInputTable');
+            if (!tbody) return;
             tbody.innerHTML = '';
             currentDecorItems.forEach((item, index) => {
                 tbody.innerHTML += `
                     <tr>
                         <td>${index + 1}</td>
-                        <td class="text-start">${item.desc}</td>
-                        <td>${item.qty}</td>
-                        <td>${item.price}</td>
-                        <td>${item.total} OMR</td>
-                        <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="removeDecorItem(${item.id})"><i class="fas fa-times"></i></button></td>
+                        <td class="text-start">${esc(item.desc)}</td>
+                        <td>${esc(item.qty)}</td>
+                        <td>${esc(item.price)}</td>
+                        <td>${num(item.total)} OMR</td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="removeDecorItem(${Number(item.id)})"><i class="fas fa-times"></i></button></td>
                     </tr>
                 `;
             });
         }
 
         function generateDecorInvoice(skipSave = false) {
-            const clientName = document.getElementById('decClientName').value || '-';
-            const civilId = document.getElementById('decCivilId').value.trim();
-            const phone = document.getElementById('decClientPhone').value || '-';
-            const paid = parseFloat(document.getElementById('decPaid').value) || 0;
-            const notes = document.getElementById('decNotes').value || '-';
-            const activeId = document.getElementById('activeDecorInvoiceId').value;
+            const clientName = $('decClientName').value || '-';
+            const civilId = $('decCivilId').value.trim();
+            const phone = $('decClientPhone').value || '-';
+            const paid = num($('decPaid').value);
+            const notes = $('decNotes').value || '-';
+            const activeId = $('activeDecorInvoiceId').value;
 
-            if(!civilId) {
-                if (!skipSave) {
-                    alert(currentLang === 'ar' ? '⚠️ عذراً، الرقم المدني إلزامي!' : '⚠️ Sorry, Civil ID is required!');
-                }
+            if (!civilId) {
+                if (!skipSave) alert(tr('⚠️ عذراً، الرقم المدني إلزامي!', '⚠️ Sorry, Civil ID is required!'));
                 return;
             }
 
-            document.getElementById('viewClientName').innerText = clientName;
-            document.getElementById('viewCivilId').innerText = civilId;
-            document.getElementById('viewClientPhone').innerText = phone;
-            document.getElementById('viewNotes').innerText = notes;
-            document.getElementById('viewDate').innerText = new Date().toLocaleDateString();
+            $('viewClientName').innerText = clientName;
+            $('viewCivilId').innerText = civilId;
+            $('viewClientPhone').innerText = phone;
+            $('viewNotes').innerText = notes;
+            $('viewDate').innerText = new Date().toLocaleDateString();
 
-            const viewBody = document.getElementById('viewDecorItemsBody');
+            const viewBody = $('viewDecorItemsBody');
             viewBody.innerHTML = '';
-
             let totalGrand = 0;
 
-            if(currentDecorItems.length === 0) {
+            if (currentDecorItems.length === 0) {
                 viewBody.innerHTML = '<tr><td colspan="5" class="text-muted">لم يتم إضافة أي بنود بعد.</td></tr>';
             } else {
                 currentDecorItems.forEach((item, index) => {
-                    totalGrand += item.total;
+                    totalGrand += num(item.total);
                     viewBody.innerHTML += `
                         <tr>
                             <td>${index + 1}</td>
-                            <td class="text-start fw-bold">${item.desc}</td>
-                            <td>${item.qty}</td>
-                            <td>${item.price} OMR</td>
-                            <td class="fw-bold">${item.total} OMR</td>
+                            <td class="text-start fw-bold">${esc(item.desc)}</td>
+                            <td>${esc(item.qty)}</td>
+                            <td>${esc(item.price)} OMR</td>
+                            <td class="fw-bold">${num(item.total)} OMR</td>
                         </tr>
                     `;
                 });
             }
 
-            const remaining = totalGrand - paid;
+            $('viewTotal').innerText = totalGrand + ' OMR';
+            $('viewPaid').innerText = paid + ' OMR';
+            $('viewRemaining').innerText = (totalGrand - paid) + ' OMR';
 
-            document.getElementById('viewTotal').innerText = totalGrand + ' OMR';
-            document.getElementById('viewPaid').innerText = paid + ' OMR';
-            document.getElementById('viewRemaining').innerText = remaining + ' OMR';
+            if (skipSave) return;
 
-            if (!skipSave) {
-                if(!dbData.decorInvoices) dbData.decorInvoices = [];
-                if (activeId) {
-                    const existing = dbData.decorInvoices.find(d => d.id == activeId);
-                    if (existing) {
-                        existing.clientName = clientName;
-                        existing.civilId = civilId;
-                        existing.phone = phone;
-                        existing.items = currentDecorItems.slice();
-                        existing.total = totalGrand;
-                        existing.paid = paid;
-                        existing.notes = notes;
-                    }
-                } else {
-                    const createdId = Date.now();
-                    document.getElementById('activeDecorInvoiceId').value = createdId;
-                    dbData.decorInvoices.push({ id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() });
+            if (activeId) {
+                if (!need('edit')) return;
+                const existing = dbData.decorInvoices.find(d => d.id == activeId);
+                if (existing) {
+                    existing.clientName = clientName;
+                    existing.civilId = civilId;
+                    existing.phone = phone;
+                    existing.items = currentDecorItems.slice();
+                    existing.total = totalGrand;
+                    existing.paid = paid;
+                    existing.notes = notes;
                 }
-                saveDataToDrive();
-                renderDecorProjectsList(document.getElementById('searchDecorInput').value.toLowerCase());
+            } else {
+                const createdId = Date.now();
+                $('activeDecorInvoiceId').value = createdId;
+                dbData.decorInvoices.push({ id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() });
             }
+            renderDecorProjectsList($('searchDecorInput').value.toLowerCase());
+            saveDataToDrive();
         }
 
         function filterDecorInvoices() {
-            const input = document.getElementById('searchDecorInput');
-            const query = input ? input.value.toLowerCase() : '';
-            renderDecorProjectsList(query);
+            const input = $('searchDecorInput');
+            renderDecorProjectsList(input ? input.value.toLowerCase() : '');
         }
 
         function sendWhatsApp() {
-            const phone = document.getElementById('decClientPhone').value;
-            if(!phone) { alert(currentLang === 'ar' ? 'يرجى إدخال رقم الهاتف أولاً' : 'Please enter phone number first'); return; }
-            const clientName = document.getElementById('decClientName').value;
-            const total = document.getElementById('viewTotal').innerText;
-            const paid = document.getElementById('viewPaid').innerText;
-            const remaining = document.getElementById('viewRemaining').innerText;
+            const phone = $('decClientPhone').value;
+            if (!phone) { alert(tr('يرجى إدخال رقم الهاتف أولاً', 'Please enter phone number first')); return; }
+            const clientName = $('decClientName').value;
+            const total = $('viewTotal').innerText;
+            const paid = $('viewPaid').innerText;
+            const remaining = $('viewRemaining').innerText;
 
             let itemsMsg = "";
             currentDecorItems.forEach((it, i) => {
-                itemsMsg += `\n ${i+1}. ${it.desc} - Qty: ${it.qty} - Total: ${it.total} OMR`;
+                itemsMsg += `\n ${i + 1}. ${it.desc} - Qty: ${it.qty} - Total: ${it.total} OMR`;
             });
-
             const msg = `Hello ${clientName}, Decor invoice details:\n${itemsMsg}\n\n- Total: ${total}\n- Paid: ${paid}\n- Remaining: ${remaining}`;
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            window.open(`https://wa.me/${encodeURIComponent(phone)}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
+        // ===== التقارير =====
         function handlePeriodTypeChange() {
-            const val = document.getElementById('reportPeriodType').value;
-            const startBox = document.getElementById('startDateBox');
-            const endBox = document.getElementById('endDateBox');
-            if(val === 'custom') {
-                startBox.classList.remove('d-none');
-                endBox.classList.remove('d-none');
-            } else {
-                startBox.classList.add('d-none');
-                endBox.classList.add('d-none');
-            }
+            const val = $('reportPeriodType').value;
+            $('startDateBox').classList.toggle('d-none', val !== 'custom');
+            $('endDateBox').classList.toggle('d-none', val !== 'custom');
         }
 
         function generateReports() {
-            const dateValEl = document.getElementById('reportGenDateValue');
-            if(dateValEl) dateValEl.innerText = new Date().toLocaleDateString();
-            
-            const periodType = document.getElementById('reportPeriodType').value;
-            const rangeLabel = document.getElementById('reportRangeLabel');
-            
+            const dateValEl = $('reportGenDateValue');
+            if (dateValEl) dateValEl.innerText = new Date().toLocaleDateString();
+
+            const periodType = $('reportPeriodType').value;
+            const rangeLabel = $('reportRangeLabel');
             const now = new Date();
             let startDate = null;
             let endDate = new Date();
 
-            if(periodType === 'daily') {
+            if (periodType === 'daily') {
                 startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-                if(rangeLabel) rangeLabel.innerText = "Daily Report";
-            } else if(periodType === 'weekly') {
+                rangeLabel.innerText = "Daily Report";
+            } else if (periodType === 'weekly') {
                 startDate = new Date();
                 startDate.setDate(now.getDate() - 7);
-                if(rangeLabel) rangeLabel.innerText = "Weekly Report";
-            } else if(periodType === 'monthly') {
+                rangeLabel.innerText = "Weekly Report";
+            } else if (periodType === 'monthly') {
                 startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-                if(rangeLabel) rangeLabel.innerText = "Monthly Report";
-            } else if(periodType === 'yearly') {
+                rangeLabel.innerText = "Monthly Report";
+            } else if (periodType === 'yearly') {
                 startDate = new Date(now.getFullYear(), 0, 1);
-                if(rangeLabel) rangeLabel.innerText = "Yearly Report";
-            } else if(periodType === 'custom') {
-                const sInput = document.getElementById('reportStartDate').value;
-                const eInput = document.getElementById('reportEndDate').value;
-                if(sInput) startDate = new Date(sInput);
-                if(eInput) {
-                    endDate = new Date(eInput);
-                    endDate.setHours(23, 59, 59);
-                }
-                if(rangeLabel) rangeLabel.innerText = `Custom Range`;
+                rangeLabel.innerText = "Yearly Report";
+            } else if (periodType === 'custom') {
+                const sInput = $('reportStartDate').value;
+                const eInput = $('reportEndDate').value;
+                if (sInput) startDate = new Date(sInput);
+                if (eInput) { endDate = new Date(eInput); endDate.setHours(23, 59, 59); }
+                rangeLabel.innerText = "Custom Range";
             } else {
-                if(rangeLabel) rangeLabel.innerText = "Comprehensive Report (All)";
+                rangeLabel.innerText = "Comprehensive Report (All)";
             }
 
             let totalContractingVal = 0;
             let totalContractingExp = 0;
-
             (dbData.projects || []).forEach(p => {
-                totalContractingVal += parseFloat(p.total || 0);
-                if(Array.isArray(p.materials)) {
+                totalContractingVal += num(p.total);
+                if (Array.isArray(p.materials)) {
                     p.materials.forEach(m => {
-                        let mDate = m.date ? new Date(m.date) : null;
-                        let includeMat = true;
-                        if(startDate && mDate && mDate < startDate) includeMat = false;
-                        if(endDate && mDate && mDate > endDate) includeMat = false;
-                        if(includeMat) totalContractingExp += parseFloat(m.cost || 0);
+                        const mDate = m.date ? new Date(m.date) : null;
+                        let include = true;
+                        if (startDate && mDate && mDate < startDate) include = false;
+                        if (endDate && mDate && mDate > endDate) include = false;
+                        if (include) totalContractingExp += num(m.cost);
                     });
                 }
             });
 
-            document.getElementById('repContractingTotal').innerText = totalContractingVal + ' OMR';
-            document.getElementById('repContractingExpenses').innerText = totalContractingExp + ' OMR';
-            document.getElementById('repContractingNet').innerText = (totalContractingVal - totalContractingExp) + ' OMR';
+            $('repContractingTotal').innerText = totalContractingVal + ' OMR';
+            $('repContractingExpenses').innerText = totalContractingExp + ' OMR';
+            $('repContractingNet').innerText = (totalContractingVal - totalContractingExp) + ' OMR';
 
             let totalDecorVal = 0;
             let totalDecorPaid = 0;
-
             (dbData.decorInvoices || []).forEach(d => {
-                let dDate = d.date ? new Date(d.date) : null;
-                let includeDec = true;
-                if(startDate && dDate && dDate < startDate) includeDec = false;
-                if(endDate && dDate && dDate > endDate) includeDec = false;
-                if(includeDec) {
-                    totalDecorVal += parseFloat(d.total || 0);
-                    totalDecorPaid += parseFloat(d.paid || 0);
+                const dDate = d.date ? new Date(d.date) : null;
+                let include = true;
+                if (startDate && dDate && dDate < startDate) include = false;
+                if (endDate && dDate && dDate > endDate) include = false;
+                if (include) {
+                    totalDecorVal += num(d.total);
+                    totalDecorPaid += num(d.paid);
                 }
             });
 
-            document.getElementById('repDecorTotalVal').innerText = totalDecorVal + ' OMR';
-            document.getElementById('repDecorPaidVal').innerText = totalDecorPaid + ' OMR';
-            document.getElementById('repDecorRemainingVal').innerText = (totalDecorVal - totalDecorPaid) + ' OMR';
+            $('repDecorTotalVal').innerText = totalDecorVal + ' OMR';
+            $('repDecorPaidVal').innerText = totalDecorPaid + ' OMR';
+            $('repDecorRemainingVal').innerText = (totalDecorVal - totalDecorPaid) + ' OMR';
         }
 
-        function addNewUser() {
-            const u = document.getElementById('newUsername').value.trim();
-            const em = document.getElementById('newUserEmail').value.trim();
-            const p = document.getElementById('newPassword').value.trim();
-            if(!u || !p) { alert('Please enter username and password'); return; }
-
-            if(dbData.users.find(item => item.username.toLowerCase() === u.toLowerCase() || (em && item.email && item.email.toLowerCase() === em.toLowerCase()))) {
-                alert('Username or email already exists'); return;
-            }
-
-            dbData.users.push({
-                username: u, email: em, password: p, role: 'user',
-                perms: {
-                    contracting: document.getElementById('permContracting').checked,
-                    decor: document.getElementById('permDecor').checked,
-                    edit: document.getElementById('permEdit').checked,
-                    delete: document.getElementById('permDelete').checked
-                }
-            });
-            saveDataToDrive();
-            renderUsersList();
-            populatePasswordUserSelect();
-            document.getElementById('newUsername').value = '';
-            document.getElementById('newUserEmail').value = '';
-            document.getElementById('newPassword').value = '';
-        }
-
-        function deleteUser(username) {
-            if(username === 'admin') { alert('Cannot delete admin'); return; }
-            if(confirm(`Are you sure to delete user ${username}?`)) {
-                dbData.users = dbData.users.filter(u => u.username !== username);
-                saveDataToDrive();
-                renderUsersList();
-                populatePasswordUserSelect();
-            }
-        }
-
-        function renderUsersList() {
-            const table = document.getElementById('usersTableBody');
-            if(!table) return;
-            table.innerHTML = '';
-            dbData.users.forEach(u => {
-                table.innerHTML += `
-                    <tr>
-                        <td class="fw-bold">${u.username}${u.email ? `<div class="small text-muted fw-normal">${u.email}</div>` : ''}</td>
-                        <td><span class="badge ${u.role === 'admin' ? 'bg-danger' : 'bg-secondary'}">${u.role}</span></td>
-                        <td class="small">System Permissions</td>
-                        <td>${u.role !== 'admin' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUser('${u.username}')">Delete</button>` : '-'}</td>
-                    </tr>
-                `;
-            });
-        }
-
+        // ===== مقاولات البناء =====
         function filterProjects() {
-            const searchInput = document.getElementById('searchProjectInput');
-            renderProjects(searchInput ? searchInput.value.toLowerCase() : "");
+            const s = $('searchProjectInput');
+            renderProjects(s ? s.value.toLowerCase() : "");
         }
 
         function renderProjects(query = "") {
-            const list = document.getElementById('projectsList');
-            if(!list) return;
+            const list = $('projectsList');
+            if (!list) return;
             list.innerHTML = '';
 
-            const sourceProjects = parseListSafe(dbData.projects);
-            dbData.projects = sourceProjects;
-
-            let filtered = sourceProjects;
-            if(query) {
-                filtered = filtered.filter(p => 
+            let filtered = Array.isArray(dbData.projects) ? dbData.projects : [];
+            if (query) {
+                filtered = filtered.filter(p =>
                     (p && p.name && String(p.name).toLowerCase().includes(query)) ||
                     (p && p.civilId && String(p.civilId).toLowerCase().includes(query)) ||
                     (p && p.phone && String(p.phone).toLowerCase().includes(query))
                 );
             }
 
-            if(filtered.length === 0) {
+            if (filtered.length === 0) {
                 list.innerHTML = '<div class="col-12 text-center text-muted py-4">لا توجد مشاريع مقاولات مسجلة حالياً.</div>';
                 return;
             }
 
             filtered.forEach(p => {
                 if (!p || typeof p !== 'object') return;
-                const pId = p.id || Date.now();
-                const pTotal = parseFloat(p.total || 0);
+                const pId = Number(p.id);
+                const pTotal = num(p.total);
                 const mats = Array.isArray(p.materials) ? p.materials : [];
-                const totalExp = mats.reduce((sum, m) => sum + (parseFloat(m && m.cost ? m.cost : 0) || 0), 0);
+                const totalExp = mats.reduce((sum, m) => sum + num(m && m.cost), 0);
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4 mb-3">
                         <div class="card card-custom p-3 shadow-sm h-100">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="fw-bold text-primary mb-0">${p.name || '-'}</h5>
+                                <h5 class="fw-bold text-primary mb-0">${esc(p.name || '-')}</h5>
                                 <div class="d-flex gap-1">
                                     <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2" onclick="editProject(${pId})" title="تعديل"><i class="fas fa-edit"></i></button>
                                     <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteProject(${pId})" title="حذف"><i class="fas fa-trash"></i></button>
                                 </div>
                             </div>
-                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${p.civilId || '-'}</strong> | الهاتف: ${p.phone || '-'}</p>
+                            <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${esc(p.civilId || '-')}</strong> | الهاتف: ${esc(p.phone || '-')}</p>
                             <hr class="my-2">
                             <p class="text-muted mb-1">الإجمالي: ${pTotal} OMR</p>
                             <p class="text-danger mb-1">المصروفات: ${totalExp} OMR</p>
@@ -1846,146 +1601,133 @@
         }
 
         function openAddProjectModal() {
-            document.getElementById('projectModalTitle').innerText = 'مشروع مقاولات جديد';
-            document.getElementById('editingProjectId').value = '';
-            document.getElementById('pName').value = '';
-            document.getElementById('pCivilId').value = '';
-            document.getElementById('pPhone').value = '';
-            document.getElementById('pTotal').value = '';
+            $('projectModalTitle').innerText = 'مشروع مقاولات جديد';
+            $('editingProjectId').value = '';
+            $('pName').value = '';
+            $('pCivilId').value = '';
+            $('pPhone').value = '';
+            $('pTotal').value = '';
         }
 
         function editProject(id) {
+            if (!need('edit')) return;
             const p = dbData.projects.find(item => item.id == id);
-            if(!p) return;
-            document.getElementById('projectModalTitle').innerText = 'تعديل المشروع';
-            document.getElementById('editingProjectId').value = p.id;
-            document.getElementById('pName').value = p.name || '';
-            document.getElementById('pCivilId').value = p.civilId || '';
-            document.getElementById('pPhone').value = p.phone || '';
-            document.getElementById('pTotal').value = p.total || 0;
-            
-            const modalElement = document.getElementById('newProjectModal');
-            if(modalElement) {
-                const modal = new bootstrap.Modal(modalElement);
-                modal.show();
-            }
+            if (!p) return;
+            $('projectModalTitle').innerText = 'تعديل المشروع';
+            $('editingProjectId').value = p.id;
+            $('pName').value = p.name || '';
+            $('pCivilId').value = p.civilId || '';
+            $('pPhone').value = p.phone || '';
+            $('pTotal').value = p.total || 0;
+            bootstrap.Modal.getOrCreateInstance($('newProjectModal')).show();
         }
 
         function saveProject() {
-            const editingId = document.getElementById('editingProjectId').value;
-            const name = document.getElementById('pName').value.trim();
-            const civilId = document.getElementById('pCivilId').value.trim();
-            const phone = document.getElementById('pPhone').value.trim();
-            const total = parseFloat(document.getElementById('pTotal').value);
-            
-            if(!name || !civilId || isNaN(total)) { 
-                alert('⚠️ يرجى تعبئة اسم المشروع والرقم المدني والقيمة الإجمالية!'); 
-                return; 
+            const editingId = $('editingProjectId').value;
+            const name = $('pName').value.trim();
+            const civilId = $('pCivilId').value.trim();
+            const phone = $('pPhone').value.trim();
+            const total = parseFloat($('pTotal').value);
+
+            if (!name || !civilId || isNaN(total)) {
+                alert('⚠️ يرجى تعبئة اسم المشروع والرقم المدني والقيمة الإجمالية!');
+                return;
             }
 
-            if(editingId) {
+            if (editingId) {
+                if (!need('edit')) return;
                 const p = dbData.projects.find(item => item.id == editingId);
-                if(p) {
-                    p.name = name;
-                    p.civilId = civilId;
-                    p.phone = phone;
-                    p.total = total;
-                }
+                if (p) { p.name = name; p.civilId = civilId; p.phone = phone; p.total = total; }
             } else {
                 dbData.projects.push({ id: Date.now(), name, civilId, phone, total, materials: [] });
             }
-
-            saveDataToDrive();
             filterProjects();
-            
-            const modalElement = document.getElementById('newProjectModal');
-            if(modalElement) {
-                const modalInstance = bootstrap.Modal.getInstance(modalElement);
-                if(modalInstance) modalInstance.hide();
-            }
+            hideModal('newProjectModal');
+            saveDataToDrive();
         }
 
         function deleteProject(id) {
-            if(confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
+            if (!need('delete')) return;
+            if (confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
                 dbData.projects = dbData.projects.filter(item => item.id != id);
-                saveDataToDrive();
                 filterProjects();
+                saveDataToDrive();
             }
         }
 
         function openProjectDetails(id) {
             activeProjectId = id;
             const project = dbData.projects.find(p => p.id == id);
-            if(project) {
-                document.getElementById('currentProjectTitle').innerText = `المشروع: ${project.name} (الرقم المدني: ${project.civilId || '-'})`;
+            if (project) {
+                $('currentProjectTitle').innerText = `المشروع: ${project.name} (الرقم المدني: ${project.civilId || '-'})`;
             }
             renderProjectStats();
             showPage('projectDetailsPage');
         }
 
         function filterMaterials() {
-            const searchInput = document.getElementById('searchMaterialInput');
-            renderProjectStats(searchInput ? searchInput.value.toLowerCase() : "");
+            const s = $('searchMaterialInput');
+            renderProjectStats(s ? s.value.toLowerCase() : "");
         }
 
         function renderProjectStats(query = "") {
             const project = dbData.projects.find(p => p.id == activeProjectId);
-            if(!project) return;
+            if (!project) return;
 
-            const pTotal = parseFloat(project.total || 0);
+            const pTotal = num(project.total);
             const matsList = Array.isArray(project.materials) ? project.materials : [];
-            let totalExp = matsList.reduce((sum, m) => sum + (parseFloat(m.cost || 0) || 0), 0);
-            document.getElementById('projTotalCostVal').innerText = pTotal + ' OMR';
-            document.getElementById('projTotalExpenses').innerText = totalExp + ' OMR';
-            document.getElementById('projRemainingCost').innerText = (pTotal - totalExp) + ' OMR';
+            const totalExp = matsList.reduce((sum, m) => sum + num(m.cost), 0);
+            $('projTotalCostVal').innerText = pTotal + ' OMR';
+            $('projTotalExpenses').innerText = totalExp + ' OMR';
+            $('projRemainingCost').innerText = (pTotal - totalExp) + ' OMR';
 
-            const table = document.getElementById('materialsTableBody');
-            if(!table) return;
+            const table = $('materialsTableBody');
+            if (!table) return;
             table.innerHTML = '';
             let mats = matsList;
-            if(query) mats = mats.filter(m => m.name && m.name.toLowerCase().includes(query));
+            if (query) mats = mats.filter(m => m.name && String(m.name).toLowerCase().includes(query));
 
             mats.forEach((m, idx) => {
                 table.innerHTML += `
                     <tr>
                         <td>${idx + 1}</td>
-                        <td>${m.name}</td>
-                        <td>${m.cost} OMR</td>
-                        <td>${m.date}</td>
-                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">حذف</button></td>
+                        <td>${esc(m.name)}</td>
+                        <td>${esc(m.cost)} OMR</td>
+                        <td>${esc(m.date)}</td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${Number(m.id)})">حذف</button></td>
                     </tr>
                 `;
             });
         }
 
         function addNewMaterial() {
-            const name = document.getElementById('mName').value.trim();
-            const cost = parseFloat(document.getElementById('mCost').value) || 0;
-            const date = document.getElementById('mDate').value;
-            if(!name || isNaN(cost) || !date) { alert('يرجى تعبئة بيانات المادة'); return; }
+            if (!need('edit')) return;
+            const name = $('mName').value.trim();
+            const cost = parseFloat($('mCost').value);
+            const date = $('mDate').value;
+            if (!name || isNaN(cost) || !date) { alert('يرجى تعبئة بيانات المادة'); return; }
 
             const project = dbData.projects.find(p => p.id == activeProjectId);
-            if(!project) return;
-            if(!Array.isArray(project.materials)) project.materials = [];
+            if (!project) return;
+            if (!Array.isArray(project.materials)) project.materials = [];
             project.materials.push({ id: Date.now(), name, cost, date });
-            saveDataToDrive();
             renderProjectStats();
             filterProjects();
-            
-            const modalElement = document.getElementById('addMaterialModal');
-            if(modalElement) {
-                const modalInstance = bootstrap.Modal.getInstance(modalElement);
-                if(modalInstance) modalInstance.hide();
-            }
+            hideModal('addMaterialModal');
+            $('mName').value = '';
+            $('mCost').value = '';
+            $('mDate').value = '';
+            saveDataToDrive();
         }
 
         function deleteMaterial(mId) {
+            if (!need('edit')) return;
             const project = dbData.projects.find(p => p.id == activeProjectId);
-            if(project && Array.isArray(project.materials)) {
+            if (project && Array.isArray(project.materials)) {
                 project.materials = project.materials.filter(m => m.id != mId);
-                saveDataToDrive();
                 renderProjectStats();
                 filterProjects();
+                saveDataToDrive();
             }
         }
     </script>
