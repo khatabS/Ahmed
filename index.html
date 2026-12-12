@@ -262,6 +262,19 @@
                             </table>
                         </div>
                     </div>
+
+                    <div class="card card-custom p-3 mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0"><i class="fas fa-clock-rotate-left me-2"></i>سجل النشاط (آخر 200 حدث)</h5>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshLogBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
+                        </div>
+                        <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                            <table class="table table-sm table-hover align-middle small">
+                                <thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>النوع</th><th>الاسم</th></tr></thead>
+                                <tbody id="activityLogBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -600,7 +613,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_67Zq9zxcVcjYw9tQF3sa3dGppItuUVz00rt7WDZ8t2cGcusINunnBUybsoRvrzGT/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ60iVdFpSygD8jc9p2P8ZSR__wIQXFR3gw0D0vuGjouJ6tujdfwyO-W46bOAPOkpP/exec";
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
         let authToken = localStorage.getItem('app_token') || '';
@@ -647,6 +660,10 @@
             logo_too_large: ['حجم الشعار كبير، اختر صورة أصغر', 'Logo is too large, choose a smaller image'],
             cannot_delete_admin: ['لا يمكن حذف حساب الأدمن', 'Cannot delete the admin account'],
             not_found: ['العنصر غير موجود', 'Not found'],
+            invalid_record: ['بيانات السجل غير صالحة', 'Invalid record data'],
+            record_too_large: ['حجم السجل كبير جداً', 'Record is too large'],
+            bad_request: ['طلب غير صالح', 'Bad request'],
+            unknown_action: ['الصفحة قديمة، حدّثها (Ctrl+F5)', 'Page is outdated, please reload'],
             network: ['تعذر الاتصال بالخادم، تحقق من الإنترنت', 'Cannot reach the server, check your connection'],
             server_error: ['خطأ في الخادم، حاول مرة أخرى', 'Server error, please try again']
         };
@@ -729,12 +746,12 @@
             });
         }
 
-        async function loadFromServer() {
-            setSync('loading');
-            setRefreshLoading(true);
+        async function loadFromServer(silent) {
+            if (!silent) { setSync('loading'); setRefreshLoading(true); }
             const res = await api('load');
-            setRefreshLoading(false);
+            if (!silent) setRefreshLoading(false);
             if (res.ok) {
+                if (silent && pendingOps > 0) return true;
                 currentUser = res.user;
                 applyServerData(res.data);
                 refreshViews();
@@ -748,22 +765,25 @@
             return false;
         }
 
-        function saveDataToDrive() {
+        let pendingOps = 0;
+        function queueOp(action, payload) {
+            pendingOps++;
             setSync('saving');
             saveChain = saveChain.then(async () => {
-                const res = await api('save', { projects: dbData.projects, decorInvoices: dbData.decorInvoices });
+                const res = await api(action, payload);
+                pendingOps--;
                 if (res.ok) {
-                    applyServerData(res.data);
-                    refreshViews();
-                    setSync('ok');
+                    if (pendingOps === 0) { applyServerData(res.data); refreshViews(); setSync('ok'); }
                 } else {
                     setSync('err');
                     alert(errorText(res.error));
-                    if (res.error !== 'unauthorized') await loadFromServer();
+                    if (res.error !== 'unauthorized' && pendingOps === 0) await loadFromServer(true);
                 }
             });
             return saveChain;
         }
+        function saveRecord(collection, record) { return queueOp('upsert', { collection: collection, record: record }); }
+        function removeRecord(collection, id) { return queueOp('remove', { collection: collection, id: id }); }
 
         function refreshViews() {
             filterProjects();
@@ -817,8 +837,8 @@
             on('removeLogoBtn', removeLogo);
             on('saveNewUserBtn', addNewUser);
             on('searchProjectInput', filterProjects, 'onkeyup');
-            on('refreshProjectsBtn', loadFromServer);
-            on('refreshDecorBtn', loadFromServer);
+            on('refreshProjectsBtn', () => loadFromServer(false));
+            on('refreshDecorBtn', () => loadFromServer(false));
             on('saveNewDecorProjectBtn', saveNewDecorProjectFromModal);
             on('saveDecorDetailItemBtn', addDecorDetailItemFromModal);
             on('searchDecorDetailItemInput', filterDecorDetailItems, 'onkeyup');
@@ -833,6 +853,13 @@
             on('sendWhatsAppBtn', sendWhatsApp);
             on('fpSaveBtn', saveForcedPassword);
             on('fpLogoutBtn', doLogout);
+            on('refreshLogBtn', loadActivityLog);
+
+            // تحديث هادئ كل 90 ثانية ليرى المستخدم تعديلات غيره
+            setInterval(() => {
+                if (authToken && currentUser && pendingOps === 0 && !document.hidden &&
+                    !document.querySelector('.modal.show')) loadFromServer(true);
+            }, 90000);
 
             initSession();
         });
@@ -944,7 +971,7 @@
             if (pageId === 'contractingPage') filterProjects();
             if (pageId === 'decorPage') renderDecorProjectsList();
             if (pageId === 'decorProjectDetailsPage') renderDecorProjectDetailsStats();
-            if (pageId === 'usersManagementPage') { renderUsersList(); populatePasswordUserSelect(); }
+            if (pageId === 'usersManagementPage') { renderUsersList(); populatePasswordUserSelect(); loadActivityLog(); }
             if (pageId === 'reportsPage') generateReports();
         }
 
@@ -1046,6 +1073,29 @@
                     </tr>
                 `;
             });
+        }
+
+        // ===== سجل النشاط =====
+        async function loadActivityLog() {
+            const body = $('activityLogBody');
+            if (!body || !currentUser || currentUser.role !== 'admin') return;
+            const res = await api('getLog');
+            if (!res.ok) {
+                body.innerHTML = '<tr><td colspan="5" class="text-muted">' + esc(errorText(res.error)) + '</td></tr>';
+                return;
+            }
+            if (!res.log.length) {
+                body.innerHTML = '<tr><td colspan="5" class="text-muted">لا توجد أحداث بعد.</td></tr>';
+                return;
+            }
+            body.innerHTML = res.log.map(e => `
+                <tr>
+                    <td>${esc(new Date(e.t).toLocaleString())}</td>
+                    <td>${esc(e.u)}</td>
+                    <td>${esc(e.a)}</td>
+                    <td>${esc(e.c)}</td>
+                    <td>${esc(e.n)}</td>
+                </tr>`).join('');
         }
 
         // ===== هوية الشركة =====
@@ -1154,7 +1204,7 @@
             dbData.decorInvoices.push(newInvoice);
             hideModal('newDecorProjectModal');
             renderDecorProjectsList();
-            await saveDataToDrive();
+            await saveRecord('decor', newInvoice);
             if (dbData.decorInvoices.some(d => d.id == newInvoice.id)) openDecorProjectDetails(newInvoice.id);
         }
 
@@ -1232,7 +1282,7 @@
 
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
-            saveDataToDrive();
+            saveRecord('decor', project);
 
             $('detailItemDesc').value = '';
             $('detailItemQty').value = '';
@@ -1248,7 +1298,7 @@
             project.total = project.items.reduce((sum, it) => sum + num(it.total), 0);
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
-            saveDataToDrive();
+            saveRecord('decor', project);
         }
 
         async function saveDecorDetailPaid() {
@@ -1256,7 +1306,7 @@
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
             project.paid = num($('decDetailPaidInput').value);
-            await saveDataToDrive();
+            await saveRecord('decor', project);
             alert(tr('تم حفظ المبلغ المدفوع بنجاح', 'Paid amount saved successfully'));
         }
 
@@ -1265,7 +1315,7 @@
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
             project.notes = $('decDetailNotesInput').value.trim() || '-';
-            await saveDataToDrive();
+            await saveRecord('decor', project);
             alert(tr('تم حفظ الملاحظات بنجاح', 'Notes saved successfully'));
         }
 
@@ -1294,7 +1344,7 @@
             }
             if (activeDecorProjectId == id) activeDecorProjectId = null;
             renderDecorProjectsList();
-            saveDataToDrive();
+            removeRecord('decor', id);
         }
 
         function renderDecorProjectsList(query = "") {
@@ -1428,6 +1478,7 @@
 
             if (skipSave) return;
 
+            let toSave = null;
             if (activeId) {
                 if (!need('edit')) return;
                 const existing = dbData.decorInvoices.find(d => d.id == activeId);
@@ -1439,14 +1490,16 @@
                     existing.total = totalGrand;
                     existing.paid = paid;
                     existing.notes = notes;
+                    toSave = existing;
                 }
             } else {
                 const createdId = Date.now();
                 $('activeDecorInvoiceId').value = createdId;
-                dbData.decorInvoices.push({ id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() });
+                toSave = { id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() };
+                dbData.decorInvoices.push(toSave);
             }
             renderDecorProjectsList($('searchDecorInput').value.toLowerCase());
-            saveDataToDrive();
+            if (toSave) saveRecord('decor', toSave);
         }
 
         function filterDecorInvoices() {
@@ -1634,16 +1687,18 @@
                 return;
             }
 
+            let rec = null;
             if (editingId) {
                 if (!need('edit')) return;
-                const p = dbData.projects.find(item => item.id == editingId);
-                if (p) { p.name = name; p.civilId = civilId; p.phone = phone; p.total = total; }
+                rec = dbData.projects.find(item => item.id == editingId);
+                if (rec) { rec.name = name; rec.civilId = civilId; rec.phone = phone; rec.total = total; }
             } else {
-                dbData.projects.push({ id: Date.now(), name, civilId, phone, total, materials: [] });
+                rec = { id: Date.now(), name, civilId, phone, total, materials: [] };
+                dbData.projects.push(rec);
             }
             filterProjects();
             hideModal('newProjectModal');
-            saveDataToDrive();
+            if (rec) saveRecord('projects', rec);
         }
 
         function deleteProject(id) {
@@ -1651,7 +1706,7 @@
             if (confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
                 dbData.projects = dbData.projects.filter(item => item.id != id);
                 filterProjects();
-                saveDataToDrive();
+                removeRecord('projects', id);
             }
         }
 
@@ -1717,7 +1772,7 @@
             $('mName').value = '';
             $('mCost').value = '';
             $('mDate').value = '';
-            saveDataToDrive();
+            saveRecord('projects', project);
         }
 
         function deleteMaterial(mId) {
@@ -1727,7 +1782,7 @@
                 project.materials = project.materials.filter(m => m.id != mId);
                 renderProjectStats();
                 filterProjects();
-                saveDataToDrive();
+                saveRecord('projects', project);
             }
         }
     </script>
