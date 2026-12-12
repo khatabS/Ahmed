@@ -47,11 +47,19 @@
             h4 { font-size: 1.65rem; }
             .btn { font-size: 1.05rem; }
         }
+        @page { size: A4; margin: 12mm; }
         @media print {
             body * { visibility: hidden; }
             #printableArea, #printableArea *, #reportsPrintArea, #reportsPrintArea * { visibility: visible; }
             #printableArea, #reportsPrintArea { position: absolute; left: 0; top: 0; width: 100%; }
             .no-print { display: none !important; }
+            .navbar { display: none !important; }
+            html, body { background: #fff !important; }
+            body { font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .printable-invoice { border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+            .table-responsive { overflow: visible !important; }
+            tr, .invoice-letterhead, .signature-row { page-break-inside: avoid; }
+            thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -292,7 +300,7 @@
             <div class="row align-items-center mb-4 g-2">
                 <div class="col-12 col-md-3"><h4 class="mb-0">قائمة المشاريع</h4></div>
                 <div class="col-12 col-md-5">
-                    <input type="text" id="searchProjectInput" class="form-control form-control-sm" placeholder="بحث باسم المشروع، الرقم المدني، أو الهاتف...">
+                    <div class="input-group input-group-sm"><select id="projectStatusFilter" class="form-select" style="max-width: 140px;"><option value="">كل الحالات</option><option value="new">جديد</option><option value="inprogress">قيد التنفيذ</option><option value="completed">مكتمل</option><option value="unpaid">متأخر السداد</option></select><input type="text" id="searchProjectInput" class="form-control" placeholder="بحث باسم المشروع، الرقم المدني، أو الهاتف..."></div>
                 </div>
                 <div class="col-12 col-md-4 text-end d-flex flex-wrap gap-2 justify-content-md-end">
                     <button type="button" class="btn btn-outline-primary btn-sm" id="refreshProjectsBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
@@ -367,7 +375,7 @@
             <div class="row align-items-center mb-3 g-2 no-print">
                 <div class="col-12 col-md-3"><h4 class="mb-0">قائمة مشاريع الديكور</h4></div>
                 <div class="col-12 col-md-5">
-                    <input type="text" id="searchDecorInput" class="form-control form-control-sm" placeholder="🔍 بحث في مشاريع الديكور (الاسم، الرقم المدني، الهاتف، رقم الفاتورة)..." onkeyup="filterDecorInvoices()">
+                    <div class="input-group input-group-sm"><select id="decorStatusFilter" class="form-select" style="max-width: 140px;" onchange="filterDecorInvoices()"><option value="">كل الحالات</option><option value="new">جديد</option><option value="inprogress">قيد التنفيذ</option><option value="completed">مكتمل</option><option value="unpaid">متأخر السداد</option></select><input type="text" id="searchDecorInput" class="form-control" placeholder="🔍 الاسم، الرقم المدني، الهاتف، رقم الفاتورة..." onkeyup="filterDecorInvoices()"></div>
                 </div>
                 <div class="col-12 col-md-4 text-end d-flex flex-wrap gap-2 justify-content-md-end">
                     <button type="button" class="btn btn-outline-dark btn-sm" id="refreshDecorBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
@@ -411,6 +419,7 @@
                         </div>
 
                         <div class="mb-3"><label class="form-label small fw-bold">ملاحظات وشروط</label><textarea class="form-control form-control-sm" id="decNotes" rows="2"></textarea></div>
+                        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="decVat"><label class="form-check-label small fw-bold" for="decVat">إضافة ضريبة القيمة المضافة (5%)</label></div>
                         <button type="button" class="btn btn-warning w-100 fw-bold" id="updateDecorInvoiceBtn"><i class="fas fa-sync me-1"></i> تحديث الفاتورة وتأكيد الحفظ</button>
                     </div>
                 </div>
@@ -462,6 +471,14 @@
                                     <tr><td colspan="5" class="text-muted">لم يتم إضافة أي بنود بعد.</td></tr>
                                 </tbody>
                                 <tfoot class="table-light fw-bold">
+                                    <tr id="rowSubtotal" class="d-none">
+                                        <td colspan="4" class="text-end">المجموع قبل الضريبة / Subtotal:</td>
+                                        <td id="viewSubtotal">0 OMR</td>
+                                    </tr>
+                                    <tr id="rowVat" class="d-none">
+                                        <td colspan="4" class="text-end" id="viewVatLabel">ضريبة القيمة المضافة / VAT (5%):</td>
+                                        <td id="viewVat">0 OMR</td>
+                                    </tr>
                                     <tr>
                                         <td colspan="4" class="text-end">الإجمالي الكلي:</td>
                                         <td id="viewTotal" class="text-primary">0 OMR</td>
@@ -488,6 +505,11 @@
 
                         <p class="mb-1"><strong>ملاحظات وشروط:</strong> <span id="viewNotes">-</span></p>
 
+                        <div class="row signature-row text-center mt-4 pt-2" style="font-size: 0.8rem;">
+                            <div class="col-6"><div class="border-top mx-4 pt-1">توقيع المستلم / Receiver</div></div>
+                            <div class="col-6"><div class="border-top mx-4 pt-1">الختم والتوقيع / Stamp &amp; Signature</div></div>
+                        </div>
+
                         <div class="mt-4 pt-3 border-top text-center text-muted" style="font-size: 0.75rem;">
                             <p class="mb-0">مسقط، سلطنة عمان | Muscat, Sultanate of Oman - المعبيلة الجنوبية / السيب | South Al Mabilah / Al Seeb</p>
                             <p class="mb-0">هاتف نقال / Tel: +968 95868568 | ايميل / Email: ahmed95868568@gmail.com</p>
@@ -496,7 +518,7 @@
 
                     <div class="mt-3 d-flex flex-wrap gap-2 no-print">
                         <button class="btn btn-success flex-fill" id="sendWhatsAppBtn"><i class="fab fa-whatsapp me-1"></i> إرسال عبر الواتساب</button>
-                        <button class="btn btn-secondary flex-fill" onclick="window.print()"><i class="fas fa-print me-1"></i> طباعة الفاتورة</button>
+                        <button class="btn btn-secondary flex-fill" onclick="window.print()"><i class="fas fa-print me-1"></i> طباعة / حفظ PDF</button>
                     </div>
                 </div>
             </div>
@@ -544,6 +566,7 @@
                             <input type="text" id="decDetailNotesInput" class="form-control" placeholder="ملاحظات وشروط المشروع...">
                             <button type="button" class="btn btn-outline-primary" id="saveDecDetailNotesBtn"><i class="fas fa-check me-1"></i> حفظ</button>
                         </div>
+                        <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="decDetailVat"><label class="form-check-label small fw-bold" for="decDetailVat">ضريبة القيمة المضافة (5%)</label></div>
                     </div>
                 </div>
             </div>
@@ -613,6 +636,8 @@
                     <div class="mb-3"><label class="form-label fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control" id="modalDecPhone" placeholder="96899000000"></div>
                     <div class="mb-3"><label class="form-label fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control" id="modalDecPaid" value="0"></div>
                     <div class="mb-3"><label class="form-label fw-bold">ملاحظات وشروط</label><textarea class="form-control" id="modalDecNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
+                    <div class="mb-3"><label class="form-label fw-bold">حالة المشروع</label><select class="form-select" id="modalDecStatus"><option value="new">جديد</option><option value="inprogress">قيد التنفيذ</option><option value="completed">مكتمل</option></select></div>
+                    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="modalDecVat"><label class="form-check-label" for="modalDecVat">إضافة ضريبة القيمة المضافة (5%)</label></div>
                     <button type="button" class="btn btn-success w-100 fw-bold" id="saveNewDecorProjectBtn"><i class="fas fa-save me-1"></i> حفظ وإضافة للقائمة</button>
                 </div>
             </div>
@@ -629,6 +654,7 @@
                     <div class="mb-3"><label class="form-label fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control border-danger" id="pCivilId" placeholder="أدخل الرقم المدني إجبارياً" required></div>
                     <div class="mb-3"><label class="form-label fw-bold">رقم الهاتف</label><input type="text" class="form-control" id="pPhone" placeholder="أدخل رقم الهاتف"></div>
                     <div class="mb-3"><label class="form-label fw-bold">القيمة الإجمالية للمشروع</label><input type="number" class="form-control" id="pTotal" required></div>
+                    <div class="mb-3"><label class="form-label fw-bold">حالة المشروع</label><select class="form-select" id="pStatus"><option value="new">جديد</option><option value="inprogress">قيد التنفيذ</option><option value="completed">مكتمل</option></select></div>
                     <button type="button" class="btn btn-primary w-100 fw-bold" id="saveProjectBtn"><i class="fas fa-save me-1"></i> حفظ المشروع سحابياً</button>
                 </div>
             </div>
@@ -651,7 +677,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIL4TvrqZGFPw_g5SR3dqLdMI-Erg2PYp37HzV78dN_gDb0AABIoZpvn70euGOM4Eo/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzr1eUhj734_ddMYS95oDH9O4-4z7thHMm4AuNLqWQGXG1ukNqq1k4UEG1VdwmyZz_z/exec";
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
         let authToken = localStorage.getItem('app_token') || '';
@@ -727,7 +753,43 @@
             const d = new Date();
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         }
-        function sumPayments(list) { return (list || []).reduce((s, p) => s + num(p.amount), 0); }
+        const VAT_RATE = 5;
+        const STATUS_LIST = [['new', 'جديد', 'New'], ['inprogress', 'قيد التنفيذ', 'In progress'], ['completed', 'مكتمل', 'Completed']];
+        function round3(n) { return Math.round(n * 1000) / 1000; }
+        function fmt(n) { return String(round3(n)); }
+        function sumPayments(list) { return round3((list || []).reduce((s, p) => s + num(p.amount), 0)); }
+        // إجمالي الفاتورة: المجموع قبل الضريبة + الضريبة (إن وُجدت)
+        function decorTotals(inv) {
+            const items = Array.isArray(inv.items) ? inv.items : [];
+            const subtotal = round3(items.reduce((s, it) => s + (num(it.total) || num(it.qty) * num(it.price)), 0));
+            const rate = num(inv.vatRate) === VAT_RATE ? VAT_RATE : 0;
+            const vat = round3(subtotal * rate / 100);
+            return { subtotal: subtotal, rate: rate, vat: vat, total: round3(subtotal + vat) };
+        }
+        function statusOf(rec) { return rec && STATUS_LIST.some(s => s[0] === rec.status) ? rec.status : 'new'; }
+        function statusSelectHtml(collection, rec) {
+            const cur = statusOf(rec);
+            const opts = STATUS_LIST.map(s => `<option value="${s[0]}" ${s[0] === cur ? 'selected' : ''}>${tr(s[1], s[2])}</option>`).join('');
+            return `<select class="form-select form-select-sm mb-2" onchange="setRecordStatus('${collection}', ${Number(rec.id)}, this.value)">${opts}</select>`;
+        }
+        function isUnpaid(rec, remaining) { return statusOf(rec) === 'completed' && remaining > 0.0005; }
+        function unpaidBadge(rec, remaining) {
+            return isUnpaid(rec, remaining) ? '<span class="badge bg-danger mb-2 d-inline-block">متأخر السداد</span>' : '';
+        }
+        function matchesStatusFilter(rec, filter, remaining) {
+            if (!filter) return true;
+            if (filter === 'unpaid') return isUnpaid(rec, remaining);
+            return statusOf(rec) === filter;
+        }
+        function setRecordStatus(collection, id, value) {
+            if (!need('edit')) { refreshViews(); return; }
+            const list = collection === 'projects' ? dbData.projects : dbData.decorInvoices;
+            const rec = list.find(r => r.id == id);
+            if (!rec) return;
+            rec.status = value;
+            refreshViews();
+            saveRecord(collection, rec);
+        }
         // الفواتير القديمة بلا دفعات: يُعامل مدفوعها كدفعة واحدة سابقة
         function getPayments(inv) {
             if (Array.isArray(inv.payments)) return inv.payments;
@@ -898,6 +960,9 @@
             on('saveDecorDetailItemBtn', addDecorDetailItemFromModal);
             on('searchDecorDetailItemInput', filterDecorDetailItems, 'onkeyup');
             on('addDecPaymentBtn', addDecorPayment);
+            on('decDetailVat', toggleDecorVat, 'onchange');
+            on('decVat', () => generateDecorInvoice(true), 'onchange');
+            on('projectStatusFilter', filterProjects, 'onchange');
             on('addProjPaymentBtn', addProjectPayment);
             on('saveDecDetailNotesBtn', saveDecorDetailNotes);
             on('saveProjectBtn', saveProject);
@@ -1238,6 +1303,8 @@
             $('modalDecPhone').value = '';
             $('modalDecPaid').value = '0';
             $('modalDecNotes').value = '';
+            $('modalDecStatus').value = 'new';
+            $('modalDecVat').checked = false;
         }
 
         function hideModal(id) {
@@ -1256,7 +1323,7 @@
 
             if (!civilId) { alert(tr('⚠️ عذراً، الرقم المدني إلزامي!', '⚠️ Sorry, Civil ID is required!')); return; }
 
-            const newInvoice = { id: Date.now(), clientName, civilId, phone, items: [], total: 0, paid, payments: paid > 0 ? [{ id: Date.now() + 1, date: todayStr(), amount: paid, note: 'دفعة مقدمة' }] : [], notes, date: new Date().toISOString() };
+            const newInvoice = { id: Date.now(), clientName, civilId, phone, items: [], total: 0, status: $('modalDecStatus').value, vatRate: $('modalDecVat').checked ? VAT_RATE : 0, paid, payments: paid > 0 ? [{ id: Date.now() + 1, date: todayStr(), amount: paid, note: 'دفعة مقدمة' }] : [], notes, date: new Date().toISOString() };
             dbData.decorInvoices.push(newInvoice);
             hideModal('newDecorProjectModal');
             renderDecorProjectsList();
@@ -1270,6 +1337,7 @@
             if (!project) return;
             $('currentDecorProjectTitle').innerText = `مشروع ديكور: ${project.clientName || '-'} ${project.number ? '[' + project.number + ']' : ''} (الرقم المدني: ${project.civilId || '-'})`;
             $('decPayDate').value = todayStr();
+            $('decDetailVat').checked = num(project.vatRate) > 0;
             $('decDetailNotesInput').value = project.notes && project.notes !== '-' ? project.notes : '';
             renderDecorProjectDetailsStats();
             showPage('decorProjectDetailsPage');
@@ -1286,12 +1354,12 @@
             if (!Array.isArray(project.items)) project.items = [];
 
             const itemTotal = (it) => num(it.total) || (num(it.qty) * num(it.price));
-            const totalGrand = project.items.reduce((sum, it) => sum + itemTotal(it), 0);
+            const totalGrand = decorTotals(project).total;
             const paidVal = sumPayments(getPayments(project));
 
-            $('decDetailTotalVal').innerText = totalGrand + ' OMR';
-            $('decDetailPaidVal').innerText = paidVal + ' OMR';
-            $('decDetailRemainingVal').innerText = (totalGrand - paidVal) + ' OMR';
+            $('decDetailTotalVal').innerText = fmt(totalGrand) + ' OMR';
+            $('decDetailPaidVal').innerText = fmt(paidVal) + ' OMR';
+            $('decDetailRemainingVal').innerText = fmt(totalGrand - paidVal) + ' OMR';
             renderDecorPayments(project);
 
             const tbody = $('decorDetailItemsTableBody');
@@ -1335,7 +1403,7 @@
             if (!Array.isArray(project.items)) project.items = [];
 
             project.items.push({ id: Date.now(), desc, qty, price, total: qty * price });
-            project.total = project.items.reduce((sum, it) => sum + num(it.total), 0);
+            project.total = decorTotals(project).total;
 
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
@@ -1352,7 +1420,7 @@
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project || !Array.isArray(project.items)) return;
             project.items = project.items.filter(it => it.id != itemId);
-            project.total = project.items.reduce((sum, it) => sum + num(it.total), 0);
+            project.total = decorTotals(project).total;
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
             saveRecord('decor', project);
@@ -1415,6 +1483,18 @@
             alert(tr('تم حفظ الملاحظات بنجاح', 'Notes saved successfully'));
         }
 
+        function toggleDecorVat() {
+            const el = $('decDetailVat');
+            if (!need('edit')) { el.checked = !el.checked; return; }
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+            project.vatRate = el.checked ? VAT_RATE : 0;
+            project.total = decorTotals(project).total;
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+            saveRecord('decor', project);
+        }
+
         function loadDecorInvoiceToEditor(id) {
             const found = (dbData.decorInvoices || []).find(d => d.id == id);
             if (!found) return;
@@ -1425,6 +1505,7 @@
             $('decPaid').value = sumPayments(getPayments(found));
             lockDecPaid(true);
             $('decNotes').value = found.notes && found.notes !== '-' ? found.notes : '';
+            $('decVat').checked = num(found.vatRate) > 0;
             currentDecorItems = Array.isArray(found.items) ? found.items.slice() : [];
             renderDecorItemsInputTable();
             generateDecorInvoice(true);
@@ -1459,13 +1540,18 @@
                 );
             }
 
+            const sf = $('decorStatusFilter') ? $('decorStatusFilter').value : '';
+            if (sf) {
+                filtered = filtered.filter(d => matchesStatusFilter(d, sf, decorTotals(d).total - sumPayments(getPayments(d))));
+            }
+
             if (filtered.length === 0) {
                 list.innerHTML = '<div class="col-12 text-center text-muted py-3">لا توجد مشاريع أو فواتير ديكور مسجلة.</div>';
                 return;
             }
 
             filtered.forEach(d => {
-                const totalVal = num(d.total);
+                const totalVal = decorTotals(d).total;
                 const paidVal = sumPayments(getPayments(d));
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4">
@@ -1476,9 +1562,10 @@
                             </div>
                             <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${esc(d.civilId || '-')}</strong> | الهاتف: ${esc(d.phone || '-')}</p>
                             <hr class="my-2">
-                            <p class="text-muted mb-1">الإجمالي: ${totalVal} OMR</p>
+                            ${statusSelectHtml('decor', d)}${unpaidBadge(d, totalVal - paidVal)}
+                            <p class="text-muted mb-1">الإجمالي: ${totalVal} OMR${num(d.vatRate) ? ' (شامل الضريبة)' : ''}</p>
                             <p class="text-success mb-1">المدفوع: ${paidVal} OMR</p>
-                            <p class="text-danger mb-3 fw-bold">المتبقي: ${totalVal - paidVal} OMR</p>
+                            <p class="text-danger mb-3 fw-bold">المتبقي: ${fmt(totalVal - paidVal)} OMR</p>
                             <div class="d-flex gap-2 mt-auto">
                                 <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold" onclick="openDecorProjectDetails(${Number(d.id)})"><i class="fas fa-list-ul me-1"></i> التفاصيل والبنود</button>
                                 <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold" onclick="loadDecorInvoiceToEditor(${Number(d.id)})"><i class="fas fa-file-invoice me-1"></i> الفاتورة</button>
@@ -1575,9 +1662,17 @@
                 });
             }
 
-            $('viewTotal').innerText = totalGrand + ' OMR';
-            $('viewPaid').innerText = paid + ' OMR';
-            $('viewRemaining').innerText = (totalGrand - paid) + ' OMR';
+            const vatRate = $('decVat').checked ? VAT_RATE : 0;
+            const T = decorTotals({ items: currentDecorItems, vatRate: vatRate });
+            totalGrand = T.total;
+            $('rowSubtotal').classList.toggle('d-none', !vatRate);
+            $('rowVat').classList.toggle('d-none', !vatRate);
+            $('viewSubtotal').innerText = fmt(T.subtotal) + ' OMR';
+            $('viewVatLabel').innerText = 'ضريبة القيمة المضافة / VAT (' + vatRate + '%):';
+            $('viewVat').innerText = fmt(T.vat) + ' OMR';
+            $('viewTotal').innerText = fmt(totalGrand) + ' OMR';
+            $('viewPaid').innerText = fmt(paid) + ' OMR';
+            $('viewRemaining').innerText = fmt(totalGrand - paid) + ' OMR';
 
             const paySec = $('viewPaymentsSection');
             const payBody = $('viewPaymentsBody');
@@ -1601,6 +1696,7 @@
                     existing.phone = phone;
                     existing.items = currentDecorItems.slice();
                     existing.total = totalGrand;
+                    existing.vatRate = vatRate;
                     existing.paid = paid;
                     existing.notes = notes;
                     toSave = existing;
@@ -1609,7 +1705,7 @@
                 const createdId = Date.now();
                 $('activeDecorInvoiceId').value = createdId;
                 lockDecPaid(true);
-                toSave = { id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, payments, notes, date: new Date().toISOString() };
+                toSave = { id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, vatRate, paid, payments, notes, date: new Date().toISOString() };
                 dbData.decorInvoices.push(toSave);
             }
             renderDecorProjectsList($('searchDecorInput').value.toLowerCase());
@@ -1698,9 +1794,9 @@
                 }
             });
 
-            $('repContractingTotal').innerText = totalContractingVal + ' OMR';
-            $('repContractingExpenses').innerText = totalContractingExp + ' OMR';
-            $('repContractingNet').innerText = (totalContractingVal - totalContractingExp) + ' OMR';
+            $('repContractingTotal').innerText = fmt(totalContractingVal) + ' OMR';
+            $('repContractingExpenses').innerText = fmt(totalContractingExp) + ' OMR';
+            $('repContractingNet').innerText = fmt(totalContractingVal - totalContractingExp) + ' OMR';
 
             let totalDecorVal = 0;
             let totalDecorPaid = 0;
@@ -1710,14 +1806,14 @@
                 if (startDate && dDate && dDate < startDate) include = false;
                 if (endDate && dDate && dDate > endDate) include = false;
                 if (include) {
-                    totalDecorVal += num(d.total);
-                    totalDecorPaid += num(d.paid);
+                    totalDecorVal += decorTotals(d).total;
+                    totalDecorPaid += sumPayments(getPayments(d));
                 }
             });
 
-            $('repDecorTotalVal').innerText = totalDecorVal + ' OMR';
-            $('repDecorPaidVal').innerText = totalDecorPaid + ' OMR';
-            $('repDecorRemainingVal').innerText = (totalDecorVal - totalDecorPaid) + ' OMR';
+            $('repDecorTotalVal').innerText = fmt(totalDecorVal) + ' OMR';
+            $('repDecorPaidVal').innerText = fmt(totalDecorPaid) + ' OMR';
+            $('repDecorRemainingVal').innerText = fmt(totalDecorVal - totalDecorPaid) + ' OMR';
         }
 
         // ===== مقاولات البناء =====
@@ -1740,6 +1836,11 @@
                 );
             }
 
+            const sf = $('projectStatusFilter') ? $('projectStatusFilter').value : '';
+            if (sf) {
+                filtered = filtered.filter(p => p && matchesStatusFilter(p, sf, num(p.total) - sumPayments(Array.isArray(p.payments) ? p.payments : [])));
+            }
+
             if (filtered.length === 0) {
                 list.innerHTML = '<div class="col-12 text-center text-muted py-4">لا توجد مشاريع مقاولات مسجلة حالياً.</div>';
                 return;
@@ -1750,7 +1851,7 @@
                 const pId = Number(p.id);
                 const pTotal = num(p.total);
                 const mats = Array.isArray(p.materials) ? p.materials : [];
-                const totalExp = mats.reduce((sum, m) => sum + num(m && m.cost), 0);
+                const totalExp = round3(mats.reduce((sum, m) => sum + num(m && m.cost), 0));
                 const received = sumPayments(Array.isArray(p.payments) ? p.payments : []);
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4 mb-3">
@@ -1764,10 +1865,11 @@
                             </div>
                             <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${esc(p.civilId || '-')}</strong> | الهاتف: ${esc(p.phone || '-')}</p>
                             <hr class="my-2">
+                            ${statusSelectHtml('projects', p)}${unpaidBadge(p, pTotal - received)}
                             <p class="text-muted mb-1">الإجمالي: ${pTotal} OMR</p>
                             <p class="text-primary mb-1">المستلم من العميل: ${received} OMR</p>
                             <p class="text-danger mb-1">المصروفات: ${totalExp} OMR</p>
-                            <p class="text-success mb-3 fw-bold">المتبقي: ${pTotal - totalExp} OMR</p>
+                            <p class="text-success mb-3 fw-bold">المتبقي: ${fmt(pTotal - totalExp)} OMR</p>
                             <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto" onclick="openProjectDetails(${pId})">فتح المشروع والمواد</button>
                         </div>
                     </div>
@@ -1782,6 +1884,7 @@
             $('pCivilId').value = '';
             $('pPhone').value = '';
             $('pTotal').value = '';
+            $('pStatus').value = 'new';
         }
 
         function editProject(id) {
@@ -1794,6 +1897,7 @@
             $('pCivilId').value = p.civilId || '';
             $('pPhone').value = p.phone || '';
             $('pTotal').value = p.total || 0;
+            $('pStatus').value = statusOf(p);
             bootstrap.Modal.getOrCreateInstance($('newProjectModal')).show();
         }
 
@@ -1813,9 +1917,9 @@
             if (editingId) {
                 if (!need('edit')) return;
                 rec = dbData.projects.find(item => item.id == editingId);
-                if (rec) { rec.name = name; rec.civilId = civilId; rec.phone = phone; rec.total = total; }
+                if (rec) { rec.name = name; rec.civilId = civilId; rec.phone = phone; rec.total = total; rec.status = $('pStatus').value; }
             } else {
-                rec = { id: Date.now(), name, civilId, phone, total, materials: [] };
+                rec = { id: Date.now(), name, civilId, phone, total, status: $('pStatus').value, materials: [], payments: [] };
                 dbData.projects.push(rec);
             }
             filterProjects();
@@ -1854,10 +1958,10 @@
 
             const pTotal = num(project.total);
             const matsList = Array.isArray(project.materials) ? project.materials : [];
-            const totalExp = matsList.reduce((sum, m) => sum + num(m.cost), 0);
+            const totalExp = round3(matsList.reduce((sum, m) => sum + num(m.cost), 0));
             $('projTotalCostVal').innerText = pTotal + ' OMR';
             $('projTotalExpenses').innerText = totalExp + ' OMR';
-            $('projRemainingCost').innerText = (pTotal - totalExp) + ' OMR';
+            $('projRemainingCost').innerText = fmt(pTotal - totalExp) + ' OMR';
             renderProjectPayments(project);
 
             const table = $('materialsTableBody');
@@ -1883,7 +1987,7 @@
             const pays = Array.isArray(project.payments) ? project.payments : [];
             const received = sumPayments(pays);
             $('projReceivedVal').innerText = received + ' OMR';
-            $('projClientRemainingVal').innerText = (num(project.total) - received) + ' OMR';
+            $('projClientRemainingVal').innerText = fmt(num(project.total) - received) + ' OMR';
             $('projPaymentsBody').innerHTML = pays.length ? pays.map((p, i) => `
                 <tr>
                     <td>${i + 1}</td>
