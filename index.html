@@ -163,6 +163,10 @@
                         <input type="date" id="reportEndDate" class="form-control form-control-sm">
                     </div>
                     <div class="col-12 col-sm-6 col-md-3">
+                        <label class="form-label small">العميل (اختياري)</label>
+                        <input type="text" id="reportClientFilter" class="form-control form-control-sm" placeholder="الاسم أو الرقم المدني">
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
                         <button class="btn btn-primary btn-sm w-100" id="applyReportFilter"><i class="fas fa-search me-1"></i> تطبيق الفلترة وعرض التقرير</button>
                     </div>
                 </div>
@@ -188,8 +192,33 @@
                     <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #198754;"><span class="text-muted small">إجمالي المبالغ المحصلة</span><h4 class="fw-bold text-success mt-1" id="repDecorPaidVal">0 OMR</h4></div></div>
                     <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">المبالغ المتبقية للتحصيل</span><h4 class="fw-bold text-danger mt-1" id="repDecorRemainingVal">0 OMR</h4></div></div>
                 </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-6"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">مصروفات الديكور</span><h4 class="fw-bold text-danger mt-1" id="repDecorExpenses">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-6"><div class="stat-card" style="border-color: #212529;"><span class="text-muted small">صافي ربح الديكور (قبل الضريبة)</span><h4 class="fw-bold text-dark mt-1" id="repDecorProfit">0 OMR</h4></div></div>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-3"><i class="fas fa-coins me-2"></i>التدفق النقدي (حسب تواريخ الدفعات والمصروفات)</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #198754;"><span class="text-muted small">إجمالي المقبوض</span><h4 class="fw-bold text-success mt-1" id="repCashIn">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #dc3545;"><span class="text-muted small">إجمالي المصروف</span><h4 class="fw-bold text-danger mt-1" id="repCashOut">0 OMR</h4></div></div>
+                    <div class="col-12 col-md-4"><div class="stat-card" style="border-color: #0d6efd;"><span class="text-muted small">صافي التدفق</span><h4 class="fw-bold text-primary mt-1" id="repCashNet">0 OMR</h4></div></div>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-2"><i class="fas fa-chart-column me-2"></i>الحركة الشهرية</h5>
+                <div class="small mb-2"><span class="badge bg-success">مقبوض</span> <span class="badge bg-danger">مصروف</span></div>
+                <div id="reportMonthlyChart" class="mb-4"></div>
+
+                <h5 class="fw-bold text-dark mb-2"><i class="fas fa-users me-2"></i>تفاصيل حسب العميل</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered text-center align-middle" style="font-size: 0.85rem;">
+                        <thead class="table-light"><tr><th>النوع</th><th>العميل / المشروع</th><th>الرقم المدني</th><th>الإجمالي</th><th>المقبوض</th><th>المصروفات</th><th>المتبقي على العميل</th></tr></thead>
+                        <tbody id="reportClientsBody"></tbody>
+                        <tfoot class="table-light fw-bold" id="reportClientsFoot"></tfoot>
+                    </table>
+                </div>
             </div>
             <div class="mt-3 text-end no-print">
+                <button class="btn btn-success" id="exportReportBtn"><i class="fas fa-file-csv me-1"></i> تصدير Excel</button>
                 <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i> طباعة التقرير</button>
             </div>
         </div>
@@ -347,19 +376,20 @@
             </div>
 
             <div class="row align-items-center mb-3 g-2">
-                <div class="col-12 col-md-6"><h5>مواد ومشتريات البناء</h5></div>
-                <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchMaterialInput" class="form-control form-control-sm" placeholder="بحث باسم المادة..."></div>
-                <div class="col-12 col-sm-5 col-md-2 text-end"><button id="addMaterialBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addMaterialModal"><i class="fas fa-cart-plus me-1"></i> إضافة مادة</button></div>
+                <div class="col-12 col-md-6"><h5>مصروفات المشروع (مواد وعمالة ومقاولون)</h5></div>
+                <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchMaterialInput" class="form-control form-control-sm" placeholder="بحث في المصروفات..."></div>
+                <div class="col-12 col-sm-5 col-md-2 text-end"><button id="addMaterialBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addMaterialModal"><i class="fas fa-cart-plus me-1"></i> إضافة مصروف</button></div>
             </div>
 
             <div class="table-responsive bg-white p-3 rounded shadow-sm">
                 <table class="table table-hover">
                     <thead class="table-light">
-                        <tr><th>#</th><th>اسم المادة</th><th>القيمة</th><th>تاريخ الشراء</th><th class="action-col">إجراء</th></tr>
+                        <tr><th>#</th><th>البيان</th><th>الفئة</th><th>القيمة</th><th>التاريخ</th><th class="action-col">إجراء</th></tr>
                     </thead>
                     <tbody id="materialsTableBody"></tbody>
                 </table>
             </div>
+            <div class="small mt-2" id="projCategorySummary"></div>
         </div>
     </div>
 
@@ -542,6 +572,10 @@
                 <div class="col-12 col-md-4"><div class="card p-3 bg-warning text-dark text-center"><h5>المبلغ المدفوع</h5><h3 id="decDetailPaidVal">0 OMR</h3></div></div>
                 <div class="col-12 col-md-4"><div class="card p-3 bg-success text-white text-center"><h5>المبلغ المتبقي</h5><h3 id="decDetailRemainingVal">0 OMR</h3></div></div>
             </div>
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-6"><div class="card p-3 bg-danger text-white text-center"><h5>مصروفات المشروع</h5><h3 id="decDetailExpensesVal">0 OMR</h3></div></div>
+                <div class="col-12 col-md-6"><div class="card p-3 bg-dark text-white text-center"><h5>صافي الربح (قبل الضريبة)</h5><h3 id="decDetailProfitVal">0 OMR</h3></div></div>
+            </div>
 
             <div class="card card-custom p-3 mb-3">
                 <div class="row g-3">
@@ -592,6 +626,18 @@
                     <tbody id="decorDetailItemsTableBody"></tbody>
                 </table>
             </div>
+
+            <div class="row align-items-center mt-4 mb-3 g-2">
+                <div class="col-12 col-md-9"><h5>مصروفات المشروع (مواد وعمالة ومقاولون)</h5></div>
+                <div class="col-12 col-md-3 text-end"><button id="openAddDecorExpenseBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addDecorExpenseModal"><i class="fas fa-plus-circle me-1"></i> إضافة مصروف</button></div>
+            </div>
+            <div class="table-responsive bg-white p-3 rounded shadow-sm">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light"><tr><th>#</th><th class="text-start">البيان</th><th>الفئة</th><th>القيمة</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+                    <tbody id="decorExpensesBody"></tbody>
+                </table>
+            </div>
+            <div class="small mt-2" id="decCategorySummary"></div>
         </div>
     </div>
 
@@ -621,6 +667,21 @@
                     <div class="mb-3"><label class="form-label fw-bold">الكمية</label><input type="number" class="form-control" id="detailItemQty" placeholder="مثال: 35"></div>
                     <div class="mb-3"><label class="form-label fw-bold">سعر الوحدة (OMR)</label><input type="number" class="form-control" id="detailItemPrice" placeholder="مثال: 4.5"></div>
                     <button type="button" class="btn btn-success w-100 fw-bold" id="saveDecorDetailItemBtn"><i class="fas fa-save me-1"></i> حفظ البند سحابياً</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addDecorExpenseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">إضافة مصروف لمشروع الديكور</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">البيان</label><input type="text" class="form-control" id="deName" placeholder="مثال: أجرة نجار"></div>
+                    <div class="mb-3"><label class="form-label">الفئة</label><select class="form-select" id="deCategory"><option value="materials">مواد</option><option value="labor">عمالة</option><option value="subcontractor">مقاول باطن</option><option value="transport">نقل</option><option value="other">أخرى</option></select></div>
+                    <div class="mb-3"><label class="form-label">القيمة (OMR)</label><input type="number" class="form-control" id="deCost"></div>
+                    <div class="mb-3"><label class="form-label">التاريخ</label><input type="date" class="form-control" id="deDate"></div>
+                    <button type="button" class="btn btn-success w-100" id="saveDecorExpenseBtn"><i class="fas fa-save me-1"></i> حفظ المصروف</button>
                 </div>
             </div>
         </div>
@@ -664,11 +725,12 @@
     <div class="modal fade" id="addMaterialModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title">إضافة مادة بناء جديدة</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-header"><h5 class="modal-title">إضافة مصروف جديد</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body">
-                    <div class="mb-3"><label class="form-label">اسم المادة</label><input type="text" class="form-control" id="mName"></div>
-                    <div class="mb-3"><label class="form-label">قيمة المادة</label><input type="number" class="form-control" id="mCost"></div>
-                    <div class="mb-3"><label class="form-label">تاريخ الشراء</label><input type="date" class="form-control" id="mDate"></div>
+                    <div class="mb-3"><label class="form-label">البيان</label><input type="text" class="form-control" id="mName"></div>
+                    <div class="mb-3"><label class="form-label">الفئة</label><select class="form-select" id="mCategory"><option value="materials">مواد</option><option value="labor">عمالة</option><option value="subcontractor">مقاول باطن</option><option value="transport">نقل</option><option value="other">أخرى</option></select></div>
+                    <div class="mb-3"><label class="form-label">القيمة</label><input type="number" class="form-control" id="mCost"></div>
+                    <div class="mb-3"><label class="form-label">التاريخ</label><input type="date" class="form-control" id="mDate"></div>
                     <button type="button" class="btn btn-success w-100" id="saveMaterialBtn"><i class="fas fa-save me-1"></i> حفظ المادة سحابياً</button>
                 </div>
             </div>
@@ -677,7 +739,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzr1eUhj734_ddMYS95oDH9O4-4z7thHMm4AuNLqWQGXG1ukNqq1k4UEG1VdwmyZz_z/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjzmtTufSqW5_bOeGfeEOYAkM6uRfUxsLE7DRcxpIXL_yAzaPrhwricGX1pfcrPjw2/exec";
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
         let authToken = localStorage.getItem('app_token') || '';
@@ -755,6 +817,17 @@
         }
         const VAT_RATE = 5;
         const STATUS_LIST = [['new', 'جديد', 'New'], ['inprogress', 'قيد التنفيذ', 'In progress'], ['completed', 'مكتمل', 'Completed']];
+        const CATEGORY_LIST = [['materials', 'مواد', 'Materials'], ['labor', 'عمالة', 'Labor'], ['subcontractor', 'مقاول باطن', 'Subcontractor'], ['transport', 'نقل', 'Transport'], ['other', 'أخرى', 'Other']];
+        function catLabel(c) { const f = CATEGORY_LIST.find(x => x[0] === c) || CATEGORY_LIST[0]; return tr(f[1], f[2]); }
+        function categorySummaryHtml(list) {
+            const t = {};
+            (list || []).forEach(e => {
+                const c = CATEGORY_LIST.some(x => x[0] === e.category) ? e.category : 'materials';
+                t[c] = (t[c] || 0) + num(e.cost);
+            });
+            return CATEGORY_LIST.filter(c => t[c[0]]).map(c =>
+                `<span class="badge bg-light text-dark border me-1">${esc(tr(c[1], c[2]))}: ${fmt(t[c[0]])} OMR</span>`).join(' ');
+        }
         function round3(n) { return Math.round(n * 1000) / 1000; }
         function fmt(n) { return String(round3(n)); }
         function sumPayments(list) { return round3((list || []).reduce((s, p) => s + num(p.amount), 0)); }
@@ -964,6 +1037,8 @@
             on('decVat', () => generateDecorInvoice(true), 'onchange');
             on('projectStatusFilter', filterProjects, 'onchange');
             on('addProjPaymentBtn', addProjectPayment);
+            on('saveDecorExpenseBtn', addDecorExpense);
+            on('exportReportBtn', exportReportCsv);
             on('saveDecDetailNotesBtn', saveDecorDetailNotes);
             on('saveProjectBtn', saveProject);
             on('searchMaterialInput', filterMaterials, 'onkeyup');
@@ -1337,6 +1412,7 @@
             if (!project) return;
             $('currentDecorProjectTitle').innerText = `مشروع ديكور: ${project.clientName || '-'} ${project.number ? '[' + project.number + ']' : ''} (الرقم المدني: ${project.civilId || '-'})`;
             $('decPayDate').value = todayStr();
+            $('deDate').value = todayStr();
             $('decDetailVat').checked = num(project.vatRate) > 0;
             $('decDetailNotesInput').value = project.notes && project.notes !== '-' ? project.notes : '';
             renderDecorProjectDetailsStats();
@@ -1361,6 +1437,7 @@
             $('decDetailPaidVal').innerText = fmt(paidVal) + ' OMR';
             $('decDetailRemainingVal').innerText = fmt(totalGrand - paidVal) + ' OMR';
             renderDecorPayments(project);
+            renderDecorExpenses(project);
 
             const tbody = $('decorDetailItemsTableBody');
             if (!tbody) return;
@@ -1423,6 +1500,49 @@
             project.total = decorTotals(project).total;
             renderDecorProjectDetailsStats();
             renderDecorProjectsList();
+            saveRecord('decor', project);
+        }
+
+        function renderDecorExpenses(project) {
+            const list = Array.isArray(project.expenses) ? project.expenses : [];
+            const totalExp = round3(list.reduce((s, e) => s + num(e.cost), 0));
+            $('decDetailExpensesVal').innerText = fmt(totalExp) + ' OMR';
+            $('decDetailProfitVal').innerText = fmt(decorTotals(project).subtotal - totalExp) + ' OMR';
+            $('decCategorySummary').innerHTML = categorySummaryHtml(list);
+            $('decorExpensesBody').innerHTML = list.length ? list.map((e, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td class="text-start">${esc(e.name)}</td>
+                    <td>${esc(catLabel(e.category))}</td>
+                    <td class="fw-bold text-danger">${num(e.cost)} OMR</td>
+                    <td>${esc(e.date)}</td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="deleteDecorExpense(${Number(e.id) || 0})"><i class="fas fa-trash"></i></button></td>
+                </tr>`).join('') : '<tr><td colspan="6" class="text-muted py-2">لا توجد مصروفات مسجلة.</td></tr>';
+        }
+
+        function addDecorExpense() {
+            if (!need('edit')) return;
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+            const name = $('deName').value.trim();
+            const cost = num($('deCost').value);
+            if (!name || cost <= 0) { alert(tr('يرجى إدخال البيان والقيمة بشكل صحيح', 'Please enter a description and a valid amount')); return; }
+            if (!Array.isArray(project.expenses)) project.expenses = [];
+            project.expenses.push({ id: Date.now(), name: name, cost: cost, date: $('deDate').value || todayStr(), category: $('deCategory').value });
+            $('deName').value = '';
+            $('deCost').value = '';
+            hideModal('addDecorExpenseModal');
+            renderDecorProjectDetailsStats();
+            saveRecord('decor', project);
+        }
+
+        function deleteDecorExpense(id) {
+            if (!need('edit')) return;
+            if (!confirm(tr('هل أنت متأكد من حذف هذا المصروف؟', 'Delete this expense?'))) return;
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project || !Array.isArray(project.expenses)) return;
+            project.expenses = project.expenses.filter(e => e.id != id);
+            renderDecorProjectDetailsStats();
             saveRecord('decor', project);
         }
 
@@ -1746,6 +1866,8 @@
             $('endDateBox').classList.toggle('d-none', val !== 'custom');
         }
 
+        let reportData = { rows: [], summary: [] };
+
         function generateReports() {
             const dateValEl = $('reportGenDateValue');
             if (dateValEl) dateValEl.innerText = new Date().toLocaleDateString();
@@ -1779,41 +1901,134 @@
                 rangeLabel.innerText = "Comprehensive Report (All)";
             }
 
-            let totalContractingVal = 0;
-            let totalContractingExp = 0;
+            const inRange = (str) => {
+                const d = str ? new Date(str) : null;
+                if (!d || isNaN(d.getTime())) return true;
+                if (startDate && d < startDate) return false;
+                if (endDate && d > endDate) return false;
+                return true;
+            };
+            const clientQ = ($('reportClientFilter').value || '').trim().toLowerCase();
+            const matchClient = (name, civil) => !clientQ ||
+                String(name || '').toLowerCase().includes(clientQ) || String(civil || '').toLowerCase().includes(clientQ);
+
+            const rows = [];
+            const months = {};
+            const addMonth = (dateStr, field, amount) => {
+                const key = String(dateStr || '').slice(0, 7);
+                if (!/^\d{4}-\d{2}$/.test(key)) return;
+                if (!months[key]) months[key] = { inc: 0, exp: 0 };
+                months[key][field] += amount;
+            };
+
+            // المقاولات
+            let cTotal = 0, cExpRange = 0, cCashIn = 0;
             (dbData.projects || []).forEach(p => {
-                totalContractingVal += num(p.total);
-                if (Array.isArray(p.materials)) {
-                    p.materials.forEach(m => {
-                        const mDate = m.date ? new Date(m.date) : null;
-                        let include = true;
-                        if (startDate && mDate && mDate < startDate) include = false;
-                        if (endDate && mDate && mDate > endDate) include = false;
-                        if (include) totalContractingExp += num(m.cost);
+                if (!p || !matchClient(p.name, p.civilId)) return;
+                const mats = Array.isArray(p.materials) ? p.materials : [];
+                const pays = Array.isArray(p.payments) ? p.payments : [];
+                cTotal += num(p.total);
+                mats.forEach(m => { if (inRange(m.date)) { cExpRange += num(m.cost); addMonth(m.date, 'exp', num(m.cost)); } });
+                pays.forEach(x => { if (inRange(x.date)) { cCashIn += num(x.amount); addMonth(x.date, 'inc', num(x.amount)); } });
+                const rcv = sumPayments(pays);
+                rows.push({
+                    type: 'مقاولات', name: p.name, civil: p.civilId, total: num(p.total), received: rcv,
+                    expenses: round3(mats.reduce((s, m) => s + num(m.cost), 0)), remaining: round3(num(p.total) - rcv)
+                });
+            });
+
+            // الديكور (الفواتير التي تاريخ إنشائها ضمن الفترة)
+            let dTotal = 0, dSubtotal = 0, dPaid = 0, dExp = 0, dCashIn = 0, dExpRange = 0;
+            (dbData.decorInvoices || []).forEach(d => {
+                if (!matchClient(d.clientName, d.civilId)) return;
+                const T = decorTotals(d);
+                const pays = getPayments(d);
+                const exps = Array.isArray(d.expenses) ? d.expenses : [];
+                pays.forEach(x => { if (inRange(x.date)) { dCashIn += num(x.amount); addMonth(x.date, 'inc', num(x.amount)); } });
+                exps.forEach(e => { if (inRange(e.date)) { dExpRange += num(e.cost); addMonth(e.date, 'exp', num(e.cost)); } });
+                if (inRange(d.date)) {
+                    const paid = sumPayments(pays);
+                    const expAll = round3(exps.reduce((s, e) => s + num(e.cost), 0));
+                    dTotal += T.total; dSubtotal += T.subtotal; dPaid += paid; dExp += expAll;
+                    rows.push({
+                        type: 'ديكور', name: (d.clientName && d.clientName !== '-' ? d.clientName : '-') + (d.number ? ' [' + d.number + ']' : ''),
+                        civil: d.civilId, total: T.total, received: paid, expenses: expAll, remaining: round3(T.total - paid)
                     });
                 }
             });
 
-            $('repContractingTotal').innerText = fmt(totalContractingVal) + ' OMR';
-            $('repContractingExpenses').innerText = fmt(totalContractingExp) + ' OMR';
-            $('repContractingNet').innerText = fmt(totalContractingVal - totalContractingExp) + ' OMR';
+            const cashIn = round3(cCashIn + dCashIn);
+            const cashOut = round3(cExpRange + dExpRange);
 
-            let totalDecorVal = 0;
-            let totalDecorPaid = 0;
-            (dbData.decorInvoices || []).forEach(d => {
-                const dDate = d.date ? new Date(d.date) : null;
-                let include = true;
-                if (startDate && dDate && dDate < startDate) include = false;
-                if (endDate && dDate && dDate > endDate) include = false;
-                if (include) {
-                    totalDecorVal += decorTotals(d).total;
-                    totalDecorPaid += sumPayments(getPayments(d));
-                }
-            });
+            $('repContractingTotal').innerText = fmt(cTotal) + ' OMR';
+            $('repContractingExpenses').innerText = fmt(cExpRange) + ' OMR';
+            $('repContractingNet').innerText = fmt(cTotal - cExpRange) + ' OMR';
+            $('repDecorTotalVal').innerText = fmt(dTotal) + ' OMR';
+            $('repDecorPaidVal').innerText = fmt(dPaid) + ' OMR';
+            $('repDecorRemainingVal').innerText = fmt(dTotal - dPaid) + ' OMR';
+            $('repDecorExpenses').innerText = fmt(dExp) + ' OMR';
+            $('repDecorProfit').innerText = fmt(dSubtotal - dExp) + ' OMR';
+            $('repCashIn').innerText = fmt(cashIn) + ' OMR';
+            $('repCashOut').innerText = fmt(cashOut) + ' OMR';
+            $('repCashNet').innerText = fmt(cashIn - cashOut) + ' OMR';
 
-            $('repDecorTotalVal').innerText = fmt(totalDecorVal) + ' OMR';
-            $('repDecorPaidVal').innerText = fmt(totalDecorPaid) + ' OMR';
-            $('repDecorRemainingVal').innerText = fmt(totalDecorVal - totalDecorPaid) + ' OMR';
+            // الرسم الشهري (آخر 12 شهراً ضمن الفترة)
+            const keys = Object.keys(months).sort().slice(-12);
+            const maxVal = Math.max(1, ...keys.map(k => Math.max(months[k].inc, months[k].exp)));
+            const bar = (v, cls) => `<div class="d-flex align-items-center gap-2 mb-1"><div class="${cls}" style="height: 10px; border-radius: 3px; width: ${v > 0 ? Math.max(1, v / maxVal * 100) : 0}%;"></div><span class="small">${fmt(v)}</span></div>`;
+            $('reportMonthlyChart').innerHTML = keys.length ? keys.map(k => `
+                <div class="mb-2"><div class="small fw-bold">${k}</div>${bar(months[k].inc, 'bg-success')}${bar(months[k].exp, 'bg-danger')}</div>`).join('')
+                : '<p class="text-muted small">لا توجد حركات في هذه الفترة.</p>';
+
+            // جدول العملاء
+            $('reportClientsBody').innerHTML = rows.length ? rows.map(r => `
+                <tr>
+                    <td>${esc(r.type)}</td>
+                    <td class="text-start">${esc(r.name)}</td>
+                    <td>${esc(r.civil)}</td>
+                    <td>${fmt(r.total)}</td>
+                    <td class="text-success">${fmt(r.received)}</td>
+                    <td class="text-danger">${fmt(r.expenses)}</td>
+                    <td class="${r.remaining > 0 ? 'text-danger fw-bold' : ''}">${fmt(r.remaining)}</td>
+                </tr>`).join('') : '<tr><td colspan="7" class="text-muted">لا توجد بيانات مطابقة.</td></tr>';
+            const sumOf = (f) => fmt(rows.reduce((s, r) => s + r[f], 0));
+            $('reportClientsFoot').innerHTML = rows.length
+                ? `<tr><td colspan="3">الإجمالي</td><td>${sumOf('total')}</td><td>${sumOf('received')}</td><td>${sumOf('expenses')}</td><td>${sumOf('remaining')}</td></tr>` : '';
+
+            reportData = {
+                rows: rows,
+                summary: [
+                    ['الفترة', rangeLabel.innerText],
+                    ['إجمالي المقبوض', fmt(cashIn)],
+                    ['إجمالي المصروف', fmt(cashOut)],
+                    ['صافي التدفق', fmt(cashIn - cashOut)],
+                    ['صافي ربح الديكور (قبل الضريبة)', fmt(dSubtotal - dExp)]
+                ]
+            };
+        }
+
+        // تصدير التقرير كملف يفتحه Excel
+        function csvCell(v) {
+            let t = String(v === undefined || v === null ? '' : v);
+            if (/^[=+\-@]/.test(t)) t = "'" + t; // منع تنفيذ الصيغ داخل Excel
+            return '"' + t.replace(/"/g, '""') + '"';
+        }
+
+        function exportReportCsv() {
+            generateReports();
+            const lines = [];
+            reportData.summary.forEach(r => lines.push(r.map(csvCell).join(',')));
+            lines.push('');
+            lines.push(['النوع', 'العميل / المشروع', 'الرقم المدني', 'الإجمالي', 'المقبوض', 'المصروفات', 'المتبقي على العميل'].map(csvCell).join(','));
+            reportData.rows.forEach(r => lines.push([r.type, r.name, r.civil, r.total, r.received, r.expenses, r.remaining].map(csvCell).join(',')));
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'تقرير_' + todayStr() + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
 
         // ===== مقاولات البناء =====
@@ -1944,6 +2159,7 @@
             }
             renderProjectStats();
             $('projPayDate').value = todayStr();
+            if (!$('mDate').value) $('mDate').value = todayStr();
             showPage('projectDetailsPage');
         }
 
@@ -1963,6 +2179,7 @@
             $('projTotalExpenses').innerText = totalExp + ' OMR';
             $('projRemainingCost').innerText = fmt(pTotal - totalExp) + ' OMR';
             renderProjectPayments(project);
+            $('projCategorySummary').innerHTML = categorySummaryHtml(matsList);
 
             const table = $('materialsTableBody');
             if (!table) return;
@@ -1975,6 +2192,7 @@
                     <tr>
                         <td>${idx + 1}</td>
                         <td>${esc(m.name)}</td>
+                        <td>${esc(catLabel(m.category))}</td>
                         <td>${esc(m.cost)} OMR</td>
                         <td>${esc(m.date)}</td>
                         <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial(${Number(m.id)})">حذف</button></td>
@@ -2034,7 +2252,7 @@
             const project = dbData.projects.find(p => p.id == activeProjectId);
             if (!project) return;
             if (!Array.isArray(project.materials)) project.materials = [];
-            project.materials.push({ id: Date.now(), name, cost, date });
+            project.materials.push({ id: Date.now(), name, cost, date, category: $('mCategory').value });
             renderProjectStats();
             filterProjects();
             hideModal('addMaterialModal');
