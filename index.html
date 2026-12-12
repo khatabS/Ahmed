@@ -319,6 +319,25 @@
                 <div class="col-12 col-md-4"><div class="card p-3 bg-success text-white text-center"><h5>المبلغ المتبقي</h5><h3 id="projRemainingCost">0</h3></div></div>
             </div>
 
+            <div class="card card-custom p-3 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-money-bill-wave me-1"></i>الدفعات المستلمة من العميل</h6>
+                    <div class="small"><span class="text-muted">المستلم:</span> <strong class="text-success" id="projReceivedVal">0 OMR</strong> &nbsp;|&nbsp; <span class="text-muted">المتبقي على العميل:</span> <strong class="text-danger" id="projClientRemainingVal">0 OMR</strong></div>
+                </div>
+                <div class="row g-2 mb-2 align-items-end">
+                    <div class="col-6 col-md-3"><input type="date" class="form-control form-control-sm" id="projPayDate"></div>
+                    <div class="col-6 col-md-3"><input type="number" class="form-control form-control-sm" id="projPayAmount" placeholder="المبلغ"></div>
+                    <div class="col-12 col-md-4"><input type="text" class="form-control form-control-sm" id="projPayNote" placeholder="ملاحظة (اختياري)"></div>
+                    <div class="col-12 col-md-2"><button type="button" class="btn btn-success btn-sm w-100" id="addProjPaymentBtn"><i class="fas fa-plus me-1"></i> إضافة دفعة</button></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover text-center align-middle mb-0">
+                        <thead class="table-light"><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th class="text-start">ملاحظة</th><th></th></tr></thead>
+                        <tbody id="projPaymentsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <div class="row align-items-center mb-3 g-2">
                 <div class="col-12 col-md-6"><h5>مواد ومشتريات البناء</h5></div>
                 <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchMaterialInput" class="form-control form-control-sm" placeholder="بحث باسم المادة..."></div>
@@ -348,7 +367,7 @@
             <div class="row align-items-center mb-3 g-2 no-print">
                 <div class="col-12 col-md-3"><h4 class="mb-0">قائمة مشاريع الديكور</h4></div>
                 <div class="col-12 col-md-5">
-                    <input type="text" id="searchDecorInput" class="form-control form-control-sm" placeholder="🔍 بحث في مشاريع الديكور (بالاسم، الرقم المدني، أو الهاتف)..." onkeyup="filterDecorInvoices()">
+                    <input type="text" id="searchDecorInput" class="form-control form-control-sm" placeholder="🔍 بحث في مشاريع الديكور (الاسم، الرقم المدني، الهاتف، رقم الفاتورة)..." onkeyup="filterDecorInvoices()">
                 </div>
                 <div class="col-12 col-md-4 text-end d-flex flex-wrap gap-2 justify-content-md-end">
                     <button type="button" class="btn btn-outline-dark btn-sm" id="refreshDecorBtn"><i class="fas fa-sync me-1"></i> تحديث</button>
@@ -369,7 +388,7 @@
                         <div class="mb-2"><label class="form-label small fw-bold">اسم العميل / المشروع</label><input type="text" class="form-control form-control-sm" id="decClientName"></div>
                         <div class="mb-2"><label class="form-label small fw-bold text-danger">الرقم المدني (إلزامي) *</label><input type="text" class="form-control form-control-sm border-danger" id="decCivilId" placeholder="أدخل الرقم المدني إجبارياً"></div>
                         <div class="mb-2"><label class="form-label small fw-bold">رقم الهاتف / الواتساب</label><input type="text" class="form-control form-control-sm" id="decClientPhone" placeholder="96899000000"></div>
-                        <div class="mb-3"><label class="form-label small fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control form-control-sm" id="decPaid" value="0"></div>
+                        <div class="mb-3"><label class="form-label small fw-bold">المبلغ المدفوع مقدمًا</label><input type="number" class="form-control form-control-sm" id="decPaid" value="0"><div class="form-text" id="decPaidHint"></div></div>
 
                         <hr>
                         <h6 class="fw-bold mb-2 text-primary"><i class="fas fa-list-ol me-1"></i>إضافة بنود الخدمة / المواد</h6>
@@ -416,6 +435,9 @@
                             </div>
                         </div>
 
+                        <div class="row mb-1" style="font-size: 0.85rem;">
+                            <div class="col-12"><strong>رقم الفاتورة / Invoice No:</strong> <span id="viewInvNo" class="fw-bold">-</span></div>
+                        </div>
                         <div class="row mb-2" style="font-size: 0.85rem;">
                             <div class="col-6"><strong>التاريخ:</strong> <span id="viewDate">-</span></div>
                             <div class="col-6 text-end"><strong>العميل:</strong> <span id="viewClientName">-</span></div>
@@ -456,6 +478,14 @@
                             </table>
                         </div>
 
+                        <div id="viewPaymentsSection" class="d-none">
+                            <p class="mb-1 fw-bold" style="font-size: 0.85rem;">الدفعات / Payments:</p>
+                            <table class="table table-sm table-bordered text-center mb-3" style="font-size: 0.8rem;">
+                                <thead class="table-light"><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
+                                <tbody id="viewPaymentsBody"></tbody>
+                            </table>
+                        </div>
+
                         <p class="mb-1"><strong>ملاحظات وشروط:</strong> <span id="viewNotes">-</span></p>
 
                         <div class="mt-4 pt-3 border-top text-center text-muted" style="font-size: 0.75rem;">
@@ -492,19 +522,27 @@
             </div>
 
             <div class="card card-custom p-3 mb-3">
-                <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-4">
-                        <label class="form-label small fw-bold">تحديث المبلغ المدفوع (OMR)</label>
-                        <div class="input-group input-group-sm">
-                            <input type="number" id="decDetailPaidInput" class="form-control" value="0">
-                            <button type="button" class="btn btn-success" id="saveDecDetailPaidBtn"><i class="fas fa-save me-1"></i> حفظ الدفعة</button>
+                <div class="row g-3">
+                    <div class="col-12 col-lg-8">
+                        <h6 class="fw-bold mb-2"><i class="fas fa-money-bill-wave me-1"></i>الدفعات المستلمة</h6>
+                        <div class="row g-2 mb-2 align-items-end">
+                            <div class="col-6 col-md-3"><input type="date" class="form-control form-control-sm" id="decPayDate"></div>
+                            <div class="col-6 col-md-3"><input type="number" class="form-control form-control-sm" id="decPayAmount" placeholder="المبلغ"></div>
+                            <div class="col-12 col-md-4"><input type="text" class="form-control form-control-sm" id="decPayNote" placeholder="ملاحظة (اختياري)"></div>
+                            <div class="col-12 col-md-2"><button type="button" class="btn btn-success btn-sm w-100" id="addDecPaymentBtn"><i class="fas fa-plus me-1"></i> إضافة دفعة</button></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover text-center align-middle mb-0">
+                                <thead class="table-light"><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th class="text-start">ملاحظة</th><th></th></tr></thead>
+                                <tbody id="decPaymentsBody"></tbody>
+                            </table>
                         </div>
                     </div>
-                    <div class="col-12 col-md-8">
+                    <div class="col-12 col-lg-4">
                         <label class="form-label small fw-bold">ملاحظات المشروع</label>
                         <div class="input-group input-group-sm">
                             <input type="text" id="decDetailNotesInput" class="form-control" placeholder="ملاحظات وشروط المشروع...">
-                            <button type="button" class="btn btn-outline-primary" id="saveDecDetailNotesBtn"><i class="fas fa-check me-1"></i> حفظ الملاحظات</button>
+                            <button type="button" class="btn btn-outline-primary" id="saveDecDetailNotesBtn"><i class="fas fa-check me-1"></i> حفظ</button>
                         </div>
                     </div>
                 </div>
@@ -613,7 +651,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ60iVdFpSygD8jc9p2P8ZSR__wIQXFR3gw0D0vuGjouJ6tujdfwyO-W46bOAPOkpP/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIL4TvrqZGFPw_g5SR3dqLdMI-Erg2PYp37HzV78dN_gDb0AABIoZpvn70euGOM4Eo/exec";
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
         let authToken = localStorage.getItem('app_token') || '';
@@ -685,6 +723,23 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
         function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+        function todayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function sumPayments(list) { return (list || []).reduce((s, p) => s + num(p.amount), 0); }
+        // الفواتير القديمة بلا دفعات: يُعامل مدفوعها كدفعة واحدة سابقة
+        function getPayments(inv) {
+            if (Array.isArray(inv.payments)) return inv.payments;
+            const paid = num(inv.paid);
+            return paid > 0 ? [{ id: Number(inv.id), date: String(inv.date || '').slice(0, 10), amount: paid, note: 'دفعة سابقة' }] : [];
+        }
+        function lockDecPaid(locked) {
+            const el = $('decPaid');
+            if (!el) return;
+            el.readOnly = locked;
+            $('decPaidHint').innerText = locked ? tr('الدفعات تُدار من صفحة تفاصيل المشروع', 'Payments are managed in the project details page') : '';
+        }
         function errorText(code) {
             const m = errorMessages[code] || errorMessages.server_error;
             return currentLang === 'ar' ? m[0] : m[1];
@@ -842,7 +897,8 @@
             on('saveNewDecorProjectBtn', saveNewDecorProjectFromModal);
             on('saveDecorDetailItemBtn', addDecorDetailItemFromModal);
             on('searchDecorDetailItemInput', filterDecorDetailItems, 'onkeyup');
-            on('saveDecDetailPaidBtn', saveDecorDetailPaid);
+            on('addDecPaymentBtn', addDecorPayment);
+            on('addProjPaymentBtn', addProjectPayment);
             on('saveDecDetailNotesBtn', saveDecorDetailNotes);
             on('saveProjectBtn', saveProject);
             on('searchMaterialInput', filterMaterials, 'onkeyup');
@@ -1200,7 +1256,7 @@
 
             if (!civilId) { alert(tr('⚠️ عذراً، الرقم المدني إلزامي!', '⚠️ Sorry, Civil ID is required!')); return; }
 
-            const newInvoice = { id: Date.now(), clientName, civilId, phone, items: [], total: 0, paid, notes, date: new Date().toISOString() };
+            const newInvoice = { id: Date.now(), clientName, civilId, phone, items: [], total: 0, paid, payments: paid > 0 ? [{ id: Date.now() + 1, date: todayStr(), amount: paid, note: 'دفعة مقدمة' }] : [], notes, date: new Date().toISOString() };
             dbData.decorInvoices.push(newInvoice);
             hideModal('newDecorProjectModal');
             renderDecorProjectsList();
@@ -1212,8 +1268,8 @@
             activeDecorProjectId = id;
             const project = (dbData.decorInvoices || []).find(d => d.id == id);
             if (!project) return;
-            $('currentDecorProjectTitle').innerText = `مشروع ديكور: ${project.clientName || '-'} (الرقم المدني: ${project.civilId || '-'})`;
-            $('decDetailPaidInput').value = num(project.paid);
+            $('currentDecorProjectTitle').innerText = `مشروع ديكور: ${project.clientName || '-'} ${project.number ? '[' + project.number + ']' : ''} (الرقم المدني: ${project.civilId || '-'})`;
+            $('decPayDate').value = todayStr();
             $('decDetailNotesInput').value = project.notes && project.notes !== '-' ? project.notes : '';
             renderDecorProjectDetailsStats();
             showPage('decorProjectDetailsPage');
@@ -1231,11 +1287,12 @@
 
             const itemTotal = (it) => num(it.total) || (num(it.qty) * num(it.price));
             const totalGrand = project.items.reduce((sum, it) => sum + itemTotal(it), 0);
-            const paidVal = num(project.paid);
+            const paidVal = sumPayments(getPayments(project));
 
             $('decDetailTotalVal').innerText = totalGrand + ' OMR';
             $('decDetailPaidVal').innerText = paidVal + ' OMR';
             $('decDetailRemainingVal').innerText = (totalGrand - paidVal) + ' OMR';
+            renderDecorPayments(project);
 
             const tbody = $('decorDetailItemsTableBody');
             if (!tbody) return;
@@ -1301,13 +1358,52 @@
             saveRecord('decor', project);
         }
 
-        async function saveDecorDetailPaid() {
+        function renderDecorPayments(project) {
+            const body = $('decPaymentsBody');
+            if (!body) return;
+            const pays = getPayments(project);
+            body.innerHTML = pays.length ? pays.map((p, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${esc(p.date)}</td>
+                    <td class="fw-bold text-success">${num(p.amount)} OMR</td>
+                    <td class="text-start">${esc(p.note)}</td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="deleteDecorPayment(${Number(p.id) || 0})"><i class="fas fa-trash"></i></button></td>
+                </tr>`).join('') : '<tr><td colspan="5" class="text-muted py-2">لا توجد دفعات مسجلة.</td></tr>';
+        }
+
+        function addDecorPayment() {
             if (!need('edit')) return;
             const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
             if (!project) return;
-            project.paid = num($('decDetailPaidInput').value);
-            await saveRecord('decor', project);
-            alert(tr('تم حفظ المبلغ المدفوع بنجاح', 'Paid amount saved successfully'));
+            const amount = num($('decPayAmount').value);
+            if (amount <= 0) { alert(tr('أدخل مبلغاً صحيحاً', 'Enter a valid amount')); return; }
+
+            const paidNow = sumPayments(getPayments(project));
+            const total = num(project.total);
+            if (total > 0 && paidNow + amount > total &&
+                !confirm(tr('الدفعة تجعل المدفوع أكبر من الإجمالي. هل تريد المتابعة؟', 'This payment makes the paid amount exceed the total. Continue?'))) return;
+
+            project.payments = getPayments(project).slice();
+            project.payments.push({ id: Date.now(), date: $('decPayDate').value || todayStr(), amount: amount, note: $('decPayNote').value.trim() });
+            project.paid = sumPayments(project.payments);
+            $('decPayAmount').value = '';
+            $('decPayNote').value = '';
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+            saveRecord('decor', project);
+        }
+
+        function deleteDecorPayment(id) {
+            if (!need('edit')) return;
+            if (!confirm(tr('هل أنت متأكد من حذف هذه الدفعة؟', 'Delete this payment?'))) return;
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            if (!project) return;
+            project.payments = getPayments(project).filter(p => p.id != id);
+            project.paid = sumPayments(project.payments);
+            renderDecorProjectDetailsStats();
+            renderDecorProjectsList();
+            saveRecord('decor', project);
         }
 
         async function saveDecorDetailNotes() {
@@ -1326,7 +1422,8 @@
             $('decClientName').value = found.clientName && found.clientName !== '-' ? found.clientName : '';
             $('decCivilId').value = found.civilId || '';
             $('decClientPhone').value = found.phone && found.phone !== '-' ? found.phone : '';
-            $('decPaid').value = found.paid || 0;
+            $('decPaid').value = sumPayments(getPayments(found));
+            lockDecPaid(true);
             $('decNotes').value = found.notes && found.notes !== '-' ? found.notes : '';
             currentDecorItems = Array.isArray(found.items) ? found.items.slice() : [];
             renderDecorItemsInputTable();
@@ -1355,6 +1452,7 @@
             let filtered = dbData.decorInvoices || [];
             if (query) {
                 filtered = filtered.filter(d =>
+                    (d.number && String(d.number).toLowerCase().includes(query)) ||
                     (d.clientName && String(d.clientName).toLowerCase().includes(query)) ||
                     (d.civilId && String(d.civilId).toLowerCase().includes(query)) ||
                     (d.phone && String(d.phone).toLowerCase().includes(query))
@@ -1368,12 +1466,12 @@
 
             filtered.forEach(d => {
                 const totalVal = num(d.total);
-                const paidVal = num(d.paid);
+                const paidVal = sumPayments(getPayments(d));
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4">
                         <div class="card card-custom p-3 shadow-sm h-100">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="fw-bold text-dark mb-0">${esc(d.clientName || '-')}</h5>
+                                <h5 class="fw-bold text-dark mb-0">${esc(d.clientName || '-')}${d.number ? ` <span class="badge bg-secondary fs-6">${esc(d.number)}</span>` : ''}</h5>
                                 <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteDecorInvoice(${Number(d.id)})" title="حذف"><i class="fas fa-trash"></i></button>
                             </div>
                             <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${esc(d.civilId || '-')}</strong> | الهاتف: ${esc(d.phone || '-')}</p>
@@ -1436,9 +1534,13 @@
             const clientName = $('decClientName').value || '-';
             const civilId = $('decCivilId').value.trim();
             const phone = $('decClientPhone').value || '-';
-            const paid = num($('decPaid').value);
             const notes = $('decNotes').value || '-';
             const activeId = $('activeDecorInvoiceId').value;
+            const cur = activeId ? dbData.decorInvoices.find(d => d.id == activeId) : null;
+            const advance = num($('decPaid').value);
+            const payments = cur ? getPayments(cur)
+                : (advance > 0 ? [{ id: Date.now(), date: todayStr(), amount: advance, note: 'دفعة مقدمة' }] : []);
+            const paid = sumPayments(payments);
 
             if (!civilId) {
                 if (!skipSave) alert(tr('⚠️ عذراً، الرقم المدني إلزامي!', '⚠️ Sorry, Civil ID is required!'));
@@ -1449,7 +1551,8 @@
             $('viewCivilId').innerText = civilId;
             $('viewClientPhone').innerText = phone;
             $('viewNotes').innerText = notes;
-            $('viewDate').innerText = new Date().toLocaleDateString();
+            $('viewDate').innerText = (cur && cur.date ? new Date(cur.date) : new Date()).toLocaleDateString();
+            $('viewInvNo').innerText = cur && cur.number ? cur.number : '-';
 
             const viewBody = $('viewDecorItemsBody');
             viewBody.innerHTML = '';
@@ -1476,6 +1579,16 @@
             $('viewPaid').innerText = paid + ' OMR';
             $('viewRemaining').innerText = (totalGrand - paid) + ' OMR';
 
+            const paySec = $('viewPaymentsSection');
+            const payBody = $('viewPaymentsBody');
+            if (payments.length) {
+                paySec.classList.remove('d-none');
+                payBody.innerHTML = payments.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.date)}</td><td>${num(p.amount)} OMR</td><td>${esc(p.note)}</td></tr>`).join('');
+            } else {
+                paySec.classList.add('d-none');
+                payBody.innerHTML = '';
+            }
+
             if (skipSave) return;
 
             let toSave = null;
@@ -1495,11 +1608,18 @@
             } else {
                 const createdId = Date.now();
                 $('activeDecorInvoiceId').value = createdId;
-                toSave = { id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, notes, date: new Date().toISOString() };
+                lockDecPaid(true);
+                toSave = { id: createdId, clientName, civilId, phone, items: currentDecorItems.slice(), total: totalGrand, paid, payments, notes, date: new Date().toISOString() };
                 dbData.decorInvoices.push(toSave);
             }
             renderDecorProjectsList($('searchDecorInput').value.toLowerCase());
-            if (toSave) saveRecord('decor', toSave);
+            if (toSave) {
+                const savedId = toSave.id;
+                saveRecord('decor', toSave).then(() => {
+                    const f = dbData.decorInvoices.find(d => d.id == savedId);
+                    if (f && f.number && $('activeDecorInvoiceId').value == savedId) $('viewInvNo').innerText = f.number;
+                });
+            }
         }
 
         function filterDecorInvoices() {
@@ -1519,7 +1639,7 @@
             currentDecorItems.forEach((it, i) => {
                 itemsMsg += `\n ${i + 1}. ${it.desc} - Qty: ${it.qty} - Total: ${it.total} OMR`;
             });
-            const msg = `Hello ${clientName}, Decor invoice details:\n${itemsMsg}\n\n- Total: ${total}\n- Paid: ${paid}\n- Remaining: ${remaining}`;
+            const msg = `Hello ${clientName}, Decor invoice ${$('viewInvNo').innerText} details:\n${itemsMsg}\n\n- Total: ${total}\n- Paid: ${paid}\n- Remaining: ${remaining}`;
             window.open(`https://wa.me/${encodeURIComponent(phone)}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
@@ -1631,6 +1751,7 @@
                 const pTotal = num(p.total);
                 const mats = Array.isArray(p.materials) ? p.materials : [];
                 const totalExp = mats.reduce((sum, m) => sum + num(m && m.cost), 0);
+                const received = sumPayments(Array.isArray(p.payments) ? p.payments : []);
                 list.innerHTML += `
                     <div class="col-12 col-sm-6 col-xl-4 mb-3">
                         <div class="card card-custom p-3 shadow-sm h-100">
@@ -1644,6 +1765,7 @@
                             <p class="small text-muted mb-0">الرقم المدني: <strong class="text-dark">${esc(p.civilId || '-')}</strong> | الهاتف: ${esc(p.phone || '-')}</p>
                             <hr class="my-2">
                             <p class="text-muted mb-1">الإجمالي: ${pTotal} OMR</p>
+                            <p class="text-primary mb-1">المستلم من العميل: ${received} OMR</p>
                             <p class="text-danger mb-1">المصروفات: ${totalExp} OMR</p>
                             <p class="text-success mb-3 fw-bold">المتبقي: ${pTotal - totalExp} OMR</p>
                             <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto" onclick="openProjectDetails(${pId})">فتح المشروع والمواد</button>
@@ -1717,6 +1839,7 @@
                 $('currentProjectTitle').innerText = `المشروع: ${project.name} (الرقم المدني: ${project.civilId || '-'})`;
             }
             renderProjectStats();
+            $('projPayDate').value = todayStr();
             showPage('projectDetailsPage');
         }
 
@@ -1735,6 +1858,7 @@
             $('projTotalCostVal').innerText = pTotal + ' OMR';
             $('projTotalExpenses').innerText = totalExp + ' OMR';
             $('projRemainingCost').innerText = (pTotal - totalExp) + ' OMR';
+            renderProjectPayments(project);
 
             const table = $('materialsTableBody');
             if (!table) return;
@@ -1753,6 +1877,47 @@
                     </tr>
                 `;
             });
+        }
+
+        function renderProjectPayments(project) {
+            const pays = Array.isArray(project.payments) ? project.payments : [];
+            const received = sumPayments(pays);
+            $('projReceivedVal').innerText = received + ' OMR';
+            $('projClientRemainingVal').innerText = (num(project.total) - received) + ' OMR';
+            $('projPaymentsBody').innerHTML = pays.length ? pays.map((p, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${esc(p.date)}</td>
+                    <td class="fw-bold text-success">${num(p.amount)} OMR</td>
+                    <td class="text-start">${esc(p.note)}</td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="deleteProjectPayment(${Number(p.id) || 0})"><i class="fas fa-trash"></i></button></td>
+                </tr>`).join('') : '<tr><td colspan="5" class="text-muted py-2">لا توجد دفعات مسجلة.</td></tr>';
+        }
+
+        function addProjectPayment() {
+            if (!need('edit')) return;
+            const project = dbData.projects.find(p => p.id == activeProjectId);
+            if (!project) return;
+            const amount = num($('projPayAmount').value);
+            if (amount <= 0) { alert(tr('أدخل مبلغاً صحيحاً', 'Enter a valid amount')); return; }
+            if (!Array.isArray(project.payments)) project.payments = [];
+            project.payments.push({ id: Date.now(), date: $('projPayDate').value || todayStr(), amount: amount, note: $('projPayNote').value.trim() });
+            $('projPayAmount').value = '';
+            $('projPayNote').value = '';
+            renderProjectStats();
+            filterProjects();
+            saveRecord('projects', project);
+        }
+
+        function deleteProjectPayment(id) {
+            if (!need('edit')) return;
+            if (!confirm(tr('هل أنت متأكد من حذف هذه الدفعة؟', 'Delete this payment?'))) return;
+            const project = dbData.projects.find(p => p.id == activeProjectId);
+            if (!project || !Array.isArray(project.payments)) return;
+            project.payments = project.payments.filter(p => p.id != id);
+            renderProjectStats();
+            filterProjects();
+            saveRecord('projects', project);
         }
 
         function addNewMaterial() {
