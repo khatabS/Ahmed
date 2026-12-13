@@ -116,6 +116,7 @@
                         <button class="btn btn-outline-light btn-sm lang-toggle-btn" type="button"><i class="fas fa-globe me-1"></i> <span class="lang-toggle-text">English</span></button>
                         <button id="adminReportsBtn" class="btn btn-outline-info btn-sm"><i class="fas fa-chart-line me-1"></i> <span data-lang="reportsBtn">التقارير</span></button>
                         <button id="adminUsersBtn" class="btn btn-outline-warning btn-sm"><i class="fas fa-cog me-1"></i> <span data-lang="settingsBtn">الإعدادات والمستخدمين</span></button>
+                        <button class="btn btn-outline-light btn-sm" id="myPasswordBtn"><i class="fas fa-key me-1"></i> كلمة مروري</button>
                         <button class="btn btn-outline-danger btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i> <span data-lang="logoutBtn">خروج</span></button>
                     </div>
                 </div>
@@ -649,7 +650,7 @@
             <div class="row align-items-center mb-3 g-2">
                 <div class="col-12 col-md-5"><h5>جدول البنود والمواد والخدمات</h5></div>
                 <div class="col-12 col-sm-7 col-md-4"><input type="text" id="searchDecorDetailItemInput" class="form-control form-control-sm" placeholder="بحث باسم البند أو المادة..."></div>
-                <div class="col-12 col-sm-5 col-md-3 text-end"><button id="openAddDecorDetailItemBtn" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addDecorDetailItemModal"><i class="fas fa-plus-circle me-1"></i> إضافة بند / مادة</button></div>
+                <div class="col-12 col-sm-5 col-md-3 text-end"><button id="openAddDecorDetailItemBtn" class="btn btn-primary btn-sm w-100" onclick="resetDecorItemModal()" data-bs-toggle="modal" data-bs-target="#addDecorDetailItemModal"><i class="fas fa-plus-circle me-1"></i> إضافة بند / مادة</button></div>
             </div>
 
             <div class="table-responsive bg-white p-3 rounded shadow-sm">
@@ -692,6 +693,20 @@
     </div>
 
     <!-- Modals -->
+    <div class="modal fade" id="myPassModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title"><i class="fas fa-key me-2"></i>تغيير كلمة مروري</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-2"><label class="form-label small">كلمة المرور الحالية</label><input type="password" class="form-control" id="mpOld" autocomplete="current-password"></div>
+                    <div class="mb-2"><label class="form-label small">كلمة المرور الجديدة (6 أحرف على الأقل)</label><input type="password" class="form-control" id="mpNew" autocomplete="new-password"></div>
+                    <div class="mb-3"><label class="form-label small">تأكيد كلمة المرور الجديدة</label><input type="password" class="form-control" id="mpConfirm" autocomplete="new-password"></div>
+                    <button type="button" class="btn btn-primary w-100 fw-bold" id="mpSaveBtn"><i class="fas fa-check me-1"></i> حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="forcePassModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -711,8 +726,9 @@
     <div class="modal fade" id="addDecorDetailItemModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title">إضافة بند / مادة لمشروع الديكور</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-header"><h5 class="modal-title" id="decorItemModalTitle">إضافة بند / مادة لمشروع الديكور</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body">
+                    <input type="hidden" id="editingDecorItemId">
                     <div class="mb-3"><label class="form-label fw-bold">اسم المادة أو الخدمة</label><input type="text" class="form-control" id="detailItemDesc" placeholder="مثال: تركيب جيبسون بورد"></div>
                     <div class="mb-3"><label class="form-label fw-bold">الكمية</label><input type="number" class="form-control" id="detailItemQty" placeholder="مثال: 35"></div>
                     <div class="mb-3"><label class="form-label fw-bold">سعر الوحدة (OMR)</label><input type="number" class="form-control" id="detailItemPrice" placeholder="مثال: 4.5"></div>
@@ -1096,6 +1112,8 @@
             on('saveDecorExpenseBtn', addDecorExpense);
             on('exportReportBtn', exportReportCsv);
             on('overdueOnlyCompleted', renderDashboard, 'onchange');
+            on('myPasswordBtn', openMyPassword);
+            on('mpSaveBtn', saveMyPassword);
             on('projUploadBtn', () => uploadAttachment('projects'));
             on('decUploadBtn', () => uploadAttachment('decor'));
             on('saveDecDetailNotesBtn', saveDecorDetailNotes);
@@ -1345,6 +1363,67 @@
             new bootstrap.Toast(el, { delay: ok ? 3500 : 6000 }).show();
         }
         window.alert = notify;
+
+        // ===== تغيير كلمة مرور المستخدم الحالي =====
+        function openMyPassword() {
+            ['mpOld', 'mpNew', 'mpConfirm'].forEach(id => { $(id).value = ''; });
+            bootstrap.Modal.getOrCreateInstance($('myPassModal')).show();
+        }
+
+        async function saveMyPassword() {
+            const oldP = $('mpOld').value;
+            const newP = $('mpNew').value;
+            const conf = $('mpConfirm').value;
+            if (!oldP) { alert(tr('أدخل كلمة المرور الحالية', 'Enter your current password')); return; }
+            if (newP.length < 6) { alert(errorText('weak_password')); return; }
+            if (newP !== conf) { alert(tr('كلمة المرور وتأكيدها غير متطابقين', 'Passwords do not match')); return; }
+            const res = await api('changePassword', { target: currentUser.username, oldPassword: oldP, newPassword: newP });
+            if (!res.ok) { alert(errorText(res.error)); return; }
+            hideModal('myPassModal');
+            alert(tr('تم تغيير كلمة المرور بنجاح', 'Password changed successfully'));
+        }
+
+        // ===== تعديل بند في فاتورة الديكور =====
+        function resetDecorItemModal() {
+            $('editingDecorItemId').value = '';
+            $('detailItemDesc').value = '';
+            $('detailItemQty').value = '';
+            $('detailItemPrice').value = '';
+            $('decorItemModalTitle').innerText = 'إضافة بند / مادة لمشروع الديكور';
+        }
+
+        function openEditDecorItem(itemId) {
+            if (!need('edit')) return;
+            const project = (dbData.decorInvoices || []).find(d => d.id == activeDecorProjectId);
+            const it = project && Array.isArray(project.items) ? project.items.find(i => i.id == itemId) : null;
+            if (!it) return;
+            $('editingDecorItemId').value = it.id;
+            $('detailItemDesc').value = it.desc;
+            $('detailItemQty').value = it.qty;
+            $('detailItemPrice').value = it.price;
+            $('decorItemModalTitle').innerText = 'تعديل البند';
+            bootstrap.Modal.getOrCreateInstance($('addDecorDetailItemModal')).show();
+        }
+
+        // ===== التحقق من الرقم المدني والهاتف (مع تحويل الأرقام العربية) =====
+        function normalizeDigits(s) {
+            return String(s || '')
+                .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+                .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+        }
+
+        function checkIds(civilRaw, phoneRaw) {
+            const civil = normalizeDigits(civilRaw).trim();
+            const phone = normalizeDigits(phoneRaw).trim();
+            if (!/^[0-9]{6,12}$/.test(civil)) {
+                return { error: tr('⚠️ الرقم المدني يجب أن يكون أرقاماً فقط (من 6 إلى 12 رقماً)', '⚠️ Civil ID must be digits only (6 to 12 digits)') };
+            }
+            const digits = phone.replace(/[^0-9]/g, '');
+            if (phone && phone !== '-' && (digits.length < 8 || digits.length > 15)) {
+                return { error: tr('⚠️ رقم الهاتف غير صحيح (من 8 إلى 15 رقماً)', '⚠️ Invalid phone number (8 to 15 digits)') };
+            }
+            return { civil: civil, phone: phone };
+        }
 
         // ===== المرفقات =====
         function findRec(collection, id) {
@@ -1676,8 +1755,10 @@
 
         async function saveNewDecorProjectFromModal() {
             const clientName = $('modalDecClientName').value.trim() || '-';
-            const civilId = $('modalDecCivilId').value.trim();
-            const phone = $('modalDecPhone').value.trim() || '-';
+            const ids = checkIds($('modalDecCivilId').value, $('modalDecPhone').value);
+            if (ids.error) { alert(ids.error); return; }
+            const civilId = ids.civil;
+            const phone = ids.phone || '-';
             const paid = num($('modalDecPaid').value);
             const notes = $('modalDecNotes').value.trim() || '-';
 
@@ -1745,7 +1826,7 @@
                         <td>${esc(it.qty)}</td>
                         <td>${esc(it.price)} OMR</td>
                         <td class="fw-bold text-primary">${itemTotal(it)} OMR</td>
-                        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteDecorDetailItem(${Number(it.id)})"><i class="fas fa-trash"></i> حذف</button></td>
+                        <td class="text-nowrap"><button type="button" class="btn btn-warning btn-sm me-1" onclick="openEditDecorItem(${Number(it.id)})"><i class="fas fa-pen"></i></button><button type="button" class="btn btn-danger btn-sm" onclick="deleteDecorDetailItem(${Number(it.id)})"><i class="fas fa-trash"></i></button></td>
                     </tr>
                 `;
             });
@@ -1765,7 +1846,16 @@
             if (!project) return;
             if (!Array.isArray(project.items)) project.items = [];
 
-            project.items.push({ id: Date.now(), desc, qty, price, total: qty * price });
+            const editId = $('editingDecorItemId').value;
+            const editing = editId ? project.items.find(i => i.id == editId) : null;
+            if (editing) {
+                editing.desc = desc;
+                editing.qty = qty;
+                editing.price = price;
+                editing.total = qty * price;
+            } else {
+                project.items.push({ id: Date.now(), desc, qty, price, total: qty * price });
+            }
             project.total = decorTotals(project).total;
 
             renderDecorProjectDetailsStats();
@@ -1775,6 +1865,7 @@
             $('detailItemDesc').value = '';
             $('detailItemQty').value = '';
             $('detailItemPrice').value = '';
+            $('editingDecorItemId').value = '';
             hideModal('addDecorDetailItemModal');
         }
 
@@ -2025,8 +2116,8 @@
 
         function generateDecorInvoice(skipSave = false) {
             const clientName = $('decClientName').value || '-';
-            const civilId = $('decCivilId').value.trim();
-            const phone = $('decClientPhone').value || '-';
+            const civilId = normalizeDigits($('decCivilId').value).trim();
+            const phone = normalizeDigits($('decClientPhone').value).trim() || '-';
             const notes = $('decNotes').value || '-';
             const activeId = $('activeDecorInvoiceId').value;
             const cur = activeId ? dbData.decorInvoices.find(d => d.id == activeId) : null;
@@ -2037,6 +2128,11 @@
 
             if (!civilId) {
                 if (!skipSave) alert(tr('⚠️ عذراً، الرقم المدني إلزامي!', '⚠️ Sorry, Civil ID is required!'));
+                return;
+            }
+            const idCheck = checkIds(civilId, phone);
+            if (idCheck.error) {
+                if (!skipSave) alert(idCheck.error);
                 return;
             }
 
@@ -2405,8 +2501,10 @@
         function saveProject() {
             const editingId = $('editingProjectId').value;
             const name = $('pName').value.trim();
-            const civilId = $('pCivilId').value.trim();
-            const phone = $('pPhone').value.trim();
+            const ids = checkIds($('pCivilId').value, $('pPhone').value);
+            if (ids.error) { alert(ids.error); return; }
+            const civilId = ids.civil;
+            const phone = ids.phone;
             const total = parseFloat($('pTotal').value);
 
             if (!name || !civilId || isNaN(total)) {
