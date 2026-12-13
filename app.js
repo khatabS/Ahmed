@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKABOA84edG2k8eYkEbSw0-KxXvMSoK2o22BquoRMJ_sGiVHfO3yfmXVWKtCaclGCJ/exec";
 
 let currentLang = localStorage.getItem('app_lang') || 'ar';
 let authToken = localStorage.getItem('app_token') || '';
