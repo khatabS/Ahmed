@@ -422,6 +422,15 @@
                 </table>
             </div>
             <div class="small mt-2" id="projCategorySummary"></div>
+            <div class="card card-custom p-3 mt-4">
+                <h6 class="fw-bold mb-2"><i class="fas fa-paperclip me-1"></i>المرفقات (صور العقود والمخططات وملفات PDF)</h6>
+                <div class="input-group input-group-sm mb-1">
+                    <input type="file" class="form-control" id="projFileInput" accept="image/*,application/pdf">
+                    <button type="button" class="btn btn-primary" id="projUploadBtn"><i class="fas fa-upload me-1"></i> رفع</button>
+                </div>
+                <div class="small text-muted mb-2">الحد الأقصى 4 ميغابايت للملف، والصور تُضغط تلقائياً.</div>
+                <div id="projAttachments"></div>
+            </div>
         </div>
     </div>
 
@@ -670,6 +679,15 @@
                 </table>
             </div>
             <div class="small mt-2" id="decCategorySummary"></div>
+            <div class="card card-custom p-3 mt-4">
+                <h6 class="fw-bold mb-2"><i class="fas fa-paperclip me-1"></i>المرفقات (صور العقود والمخططات وملفات PDF)</h6>
+                <div class="input-group input-group-sm mb-1">
+                    <input type="file" class="form-control" id="decFileInput" accept="image/*,application/pdf">
+                    <button type="button" class="btn btn-primary" id="decUploadBtn"><i class="fas fa-upload me-1"></i> رفع</button>
+                </div>
+                <div class="small text-muted mb-2">الحد الأقصى 4 ميغابايت للملف، والصور تُضغط تلقائياً.</div>
+                <div id="decAttachments"></div>
+            </div>
         </div>
     </div>
 
@@ -773,7 +791,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjzmtTufSqW5_bOeGfeEOYAkM6uRfUxsLE7DRcxpIXL_yAzaPrhwricGX1pfcrPjw2/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7NzauxTjWdegpuj0U0wHNSFsfJ1LZs5xtvLc_j5efiTCPi0XAMCA25qqKQW7wEdV7/exec";
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
         let authToken = localStorage.getItem('app_token') || '';
@@ -823,6 +841,9 @@
             invalid_record: ['بيانات السجل غير صالحة', 'Invalid record data'],
             record_too_large: ['حجم السجل كبير جداً', 'Record is too large'],
             bad_request: ['طلب غير صالح', 'Bad request'],
+            file_too_large: ['حجم الملف كبير (الحد الأقصى 4 ميغابايت)', 'File is too large (max 4 MB)'],
+            bad_file_type: ['نوع الملف غير مسموح (صور أو PDF فقط)', 'File type not allowed (images or PDF only)'],
+            too_many_files: ['وصلت للحد الأقصى من المرفقات (20 ملفاً)', 'Attachment limit reached (20 files)'],
             unknown_action: ['الصفحة قديمة، حدّثها (Ctrl+F5)', 'Page is outdated, please reload'],
             network: ['تعذر الاتصال بالخادم، تحقق من الإنترنت', 'Cannot reach the server, check your connection'],
             server_error: ['خطأ في الخادم، حاول مرة أخرى', 'Server error, please try again']
@@ -1075,6 +1096,8 @@
             on('saveDecorExpenseBtn', addDecorExpense);
             on('exportReportBtn', exportReportCsv);
             on('overdueOnlyCompleted', renderDashboard, 'onchange');
+            on('projUploadBtn', () => uploadAttachment('projects'));
+            on('decUploadBtn', () => uploadAttachment('decor'));
             on('saveDecDetailNotesBtn', saveDecorDetailNotes);
             on('saveProjectBtn', saveProject);
             on('searchMaterialInput', filterMaterials, 'onkeyup');
@@ -1309,11 +1332,11 @@
         }
 
         // ===== إشعارات منسقة بدل نوافذ alert =====
-        function notify(msg) {
+        function notify(msg, kind) {
             const text = String(msg);
             const ok = /^(تم|✅)|successfully|saved|updated|changed/i.test(text);
             const el = document.createElement('div');
-            el.className = 'toast align-items-center border-0 text-bg-' + (ok ? 'success' : 'danger');
+            el.className = 'toast align-items-center border-0 text-bg-' + (kind === 'info' ? 'primary' : (ok ? 'success' : 'danger'));
             el.setAttribute('role', 'alert');
             el.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white m-auto me-2 ms-2" data-bs-dismiss="toast"></button></div>';
             el.querySelector('.toast-body').textContent = text;
@@ -1322,6 +1345,120 @@
             new bootstrap.Toast(el, { delay: ok ? 3500 : 6000 }).show();
         }
         window.alert = notify;
+
+        // ===== المرفقات =====
+        function findRec(collection, id) {
+            const list = collection === 'projects' ? dbData.projects : dbData.decorInvoices;
+            return (list || []).find(r => r.id == id);
+        }
+
+        function fileToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(String(r.result).split(',')[1]);
+                r.onerror = reject;
+                r.readAsDataURL(blob);
+            });
+        }
+
+        // تصغير الصور قبل الرفع (أقصى بُعد 1600 بكسل) لتوفير الحجم والوقت
+        function compressImage(file, maxDim, quality) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(img.width * scale);
+                    c.height = Math.round(img.height * scale);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    URL.revokeObjectURL(url);
+                    c.toBlob(b => b ? resolve(b) : reject(new Error('compress')), 'image/jpeg', quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+                img.src = url;
+            });
+        }
+
+        function renderAttachments(rec, elId, collection) {
+            const el = $(elId);
+            if (!el) return;
+            const list = Array.isArray(rec.attachments) ? rec.attachments : [];
+            el.innerHTML = list.length ? list.map(a => `
+                <div class="d-flex align-items-center justify-content-between border rounded p-2 mb-1 gap-2">
+                    <div class="text-truncate">
+                        <i class="fas ${a.mime === 'application/pdf' ? 'fa-file-pdf text-danger' : 'fa-file-image text-primary'} me-2"></i>${esc(a.name)}
+                        <span class="small text-muted">(${Math.max(1, Math.round(num(a.size) / 1024))} KB · ${esc(a.date)})</span>
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="viewAttachment('${collection}', ${Number(rec.id)}, ${Number(a.id)})"><i class="fas fa-eye"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteAttachment('${collection}', ${Number(rec.id)}, ${Number(a.id)})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`).join('') : '<div class="small text-muted">لا توجد مرفقات.</div>';
+        }
+
+        async function uploadAttachment(collection) {
+            if (!need('edit')) return;
+            const isProj = collection === 'projects';
+            const input = $(isProj ? 'projFileInput' : 'decFileInput');
+            const btn = $(isProj ? 'projUploadBtn' : 'decUploadBtn');
+            const rec = findRec(collection, isProj ? activeProjectId : activeDecorProjectId);
+            const file = input.files[0];
+            if (!rec || !file) { alert(tr('اختر ملفاً أولاً', 'Choose a file first')); return; }
+
+            let blob = file, mime = file.type, name = file.name;
+            try {
+                if (/^image\/(jpeg|png|webp|gif)$/.test(mime)) {
+                    blob = await compressImage(file, 1600, 0.8);
+                    mime = 'image/jpeg';
+                    name = name.replace(/\.[^.]+$/, '') + '.jpg';
+                } else if (mime !== 'application/pdf') {
+                    alert(errorText('bad_file_type'));
+                    return;
+                }
+                if (blob.size > 4 * 1024 * 1024) { alert(errorText('file_too_large')); return; }
+
+                btn.disabled = true;
+                notify(tr('جاري رفع الملف...', 'Uploading...'), 'info');
+                const before = (rec.attachments || []).length;
+                const data = await fileToBase64(blob);
+                await queueOp('uploadFile', { collection: collection, recordId: rec.id, name: name, mime: mime, data: data });
+                input.value = '';
+                const after = findRec(collection, rec.id);
+                if (after && (after.attachments || []).length > before) notify(tr('تم رفع الملف بنجاح', 'File uploaded successfully'));
+            } catch (e) {
+                alert(tr('تعذر رفع الملف', 'Could not upload the file'));
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function viewAttachment(collection, recordId, attId) {
+            const w = window.open('', '_blank'); // يُفتح فوراً حتى لا يمنعه المتصفح
+            const res = await api('getFile', { collection: collection, recordId: recordId, attId: attId });
+            if (!res.ok) { if (w) w.close(); alert(errorText(res.error)); return; }
+            const bin = atob(res.data);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const url = URL.createObjectURL(new Blob([bytes], { type: res.mime }));
+            if (w) {
+                w.location.href = url;
+            } else {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = res.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 120000);
+        }
+
+        function deleteAttachment(collection, recordId, attId) {
+            if (!need('delete')) return;
+            if (!confirm(tr('هل أنت متأكد من حذف هذا المرفق؟', 'Delete this attachment?'))) return;
+            queueOp('deleteFile', { collection: collection, recordId: recordId, attId: attId });
+        }
 
         // ===== لوحة المتابعة والمستحقات =====
         let currentOutstanding = [];
@@ -1586,6 +1723,7 @@
             $('decDetailRemainingVal').innerText = fmt(totalGrand - paidVal) + ' OMR';
             renderDecorPayments(project);
             renderDecorExpenses(project);
+            renderAttachments(project, 'decAttachments', 'decor');
 
             const tbody = $('decorDetailItemsTableBody');
             if (!tbody) return;
@@ -2328,6 +2466,7 @@
             $('projRemainingCost').innerText = fmt(pTotal - totalExp) + ' OMR';
             renderProjectPayments(project);
             $('projCategorySummary').innerHTML = categorySummaryHtml(matsList);
+            renderAttachments(project, 'projAttachments', 'projects');
 
             const table = $('materialsTableBody');
             if (!table) return;
