@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwoDCCut_M6XjZQy-JaxRUIfBEZZmqaIdNwsXypKsyCltyxi-L9aYpclGwamPEZOgPY/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
 
 let currentLang = localStorage.getItem('app_lang') || 'ar';
 let authToken = localStorage.getItem('app_token') || '';
@@ -1130,8 +1130,18 @@ function previewAndSaveStamp(event) {
         applyServerData(res.data);
         renderStamp();
         if (!dbData.stamp) {
-            alert(tr('⚠️ لم يحفظ الخادم الختم. غالباً لم تنشر نسخة جديدة من Code.gs (Deploy ثم Manage deployments ثم Edit ثم New version ثم Deploy).',
-                '⚠️ The server did not save the stamp. You probably have not published a new version of Code.gs (Deploy, Manage deployments, Edit, New version, Deploy).'));
+            // نسأل الخادم عن رقم إصداره لنعرف هل النسخة المنشورة قديمة
+            let ver = '';
+            try {
+                const r = await fetch(SCRIPT_URL);
+                const info = await r.json();
+                ver = info && info.version ? info.version : tr('قديم (بدون رقم إصدار)', 'old (no version number)');
+            } catch (e) {
+                ver = tr('تعذر قراءته', 'could not be read');
+            }
+            alert(tr('⚠️ لم يحفظ الخادم الختم. إصدار الخادم الذي يردّ على الموقع: ', '⚠️ The server did not save the stamp. Server version answering this site: ') + ver +
+                tr('. إن لم يكن 2026-12-13-stamp فالنسخة المنشورة قديمة (راجع Manage deployments).',
+                   '. If it is not 2026-12-13-stamp, the published version is old (check Manage deployments).'));
             return;
         }
         alert(tr('تم حفظ الختم بنجاح', 'Stamp saved successfully'));
