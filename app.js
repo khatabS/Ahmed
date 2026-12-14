@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKABOA84edG2k8eYkEbSw0-KxXvMSoK2o22BquoRMJ_sGiVHfO3yfmXVWKtCaclGCJ/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
 
 let currentLang = localStorage.getItem('app_lang') || 'ar';
 let authToken = localStorage.getItem('app_token') || '';
@@ -1129,6 +1129,11 @@ function previewAndSaveStamp(event) {
         if (!res.ok) { alert(errorText(res.error)); return; }
         applyServerData(res.data);
         renderStamp();
+        if (!dbData.stamp) {
+            alert(tr('⚠️ لم يحفظ الخادم الختم. غالباً لم تنشر نسخة جديدة من Code.gs (Deploy ثم Manage deployments ثم Edit ثم New version ثم Deploy).',
+                '⚠️ The server did not save the stamp. You probably have not published a new version of Code.gs (Deploy, Manage deployments, Edit, New version, Deploy).'));
+            return;
+        }
         alert(tr('تم حفظ الختم بنجاح', 'Stamp saved successfully'));
     };
     img.onerror = () => { URL.revokeObjectURL(url); alert(tr('تعذر قراءة الصورة', 'Could not read the image')); };
