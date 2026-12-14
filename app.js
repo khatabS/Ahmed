@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKABOA84edG2k8eYkEbSw0-KxXvMSoK2o22BquoRMJ_sGiVHfO3yfmXVWKtCaclGCJ/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxx5y5o7oZC9krmQn1WWm9kzRevoaHHdBOz_ssmY8wo6sXnD8GTurd1LhljbwjaCWz2/exec";
 
 let currentLang = localStorage.getItem('app_lang') || 'ar';
 let authToken = localStorage.getItem('app_token') || '';
@@ -316,6 +316,10 @@ document.addEventListener("DOMContentLoaded", function () {
     on('updateDecorInvoiceBtn', () => generateDecorInvoice(false));
     on('decPaid', () => generateDecorInvoice(true), 'oninput');
     on('sendWhatsAppBtn', sendWhatsApp);
+    on('sharePdfBtn', startSharePdf);
+    on('sharePdfNativeBtn', sharePdfNative);
+    on('sharePdfDownloadBtn', downloadPdf);
+    on('sharePdfWhatsappBtn', openWhatsappChat);
     on('fpSaveBtn', saveForcedPassword);
     on('fpLogoutBtn', doLogout);
     on('refreshLogBtn', loadActivityLog);
@@ -407,7 +411,7 @@ function toggleLanguage() {
 }
 
 // ===== الترجمة الإنجليزية: قاموس + مراقب للصفحة (يعمل فقط عند اختيار English) =====
-const EN_DICT = {"نظام إدارة المقاولات والديكور المتكامل": "Integrated Contracting & Decor Management System", "تسجيل الدخول للنظام الإداري": "Login to Administrative System", "البريد الإلكتروني أو اسم المستخدم": "Email or Username", "كلمة المرور": "Password", "تسجيل الدخول": "Login", "متصل": "Connected", "التقارير": "Reports", "الإعدادات والمستخدمين": "Settings & Users", "كلمة مروري": "My Password", "خروج": "Logout", "اختر القسم للبدء": "Choose Section to Start", "مقاولات البناء": "Building Contracting", "أعمال الديكور": "Decor Works", "المستحق على العملاء": "Due from Clients", "مقبوض هذا الشهر": "Collected This Month", "مصروف هذا الشهر": "Spent This Month", "مشاريع غير مكتملة": "Incomplete Projects", "المستحقات على العملاء": "Amounts Due from Clients", "المشاريع المكتملة فقط": "Completed projects only", "مشاريع المقاولات تظهر هنا بعد تسجيل أول دفعة لها.": "Contracting projects appear here after their first payment is recorded.", "التقارير المالية والإحصائيات": "Financial Reports & Statistics", "الرئيسية": "Home", "خيارات فلترة التقرير": "Report Filters", "نوع التقرير": "Report Type", "الشامل (الكل)": "Comprehensive (All)", "تقرير يومي": "Daily Report", "تقرير أسبوعي": "Weekly Report", "تقرير شهري": "Monthly Report", "تقرير سنوي": "Yearly Report", "تحديد تاريخ مخصص": "Custom Date Range", "من تاريخ": "From Date", "إلى تاريخ": "To Date", "العميل (اختياري)": "Client (optional)", "تطبيق الفلترة وعرض التقرير": "Apply Filter & Show Report", "تقرير الأداء المالي الشامل": "Comprehensive Financial Performance Report", "تاريخ الاستخراج:": "Generated on:", "الفترة: الكل": "Period: All", "ملخص قسم المقاولات": "Contracting Summary", "إجمالي قيمة المشاريع": "Total Project Value", "إجمالي مصروفات المواد": "Total Material Expenses", "صافي المتبقي / الأرباح": "Net Remaining / Profit", "ملخص قسم الديكور": "Decor Summary", "إجمالي عقود الديكور": "Total Decor Contracts", "إجمالي المبالغ المحصلة": "Total Collected", "المبالغ المتبقية للتحصيل": "Remaining to Collect", "مصروفات الديكور": "Decor Expenses", "صافي ربح الديكور (قبل الضريبة)": "Decor Net Profit (before VAT)", "التدفق النقدي (حسب تواريخ الدفعات والمصروفات)": "Cash Flow (by payment and expense dates)", "إجمالي المقبوض": "Total Received", "إجمالي المصروف": "Total Spent", "صافي التدفق": "Net Cash Flow", "الحركة الشهرية": "Monthly Activity", "مقبوض": "Received", "مصروف": "Spent", "تفاصيل حسب العميل": "Details by Client", "النوع": "Type", "العميل / المشروع": "Client / Project", "الرقم المدني": "Civil ID", "الإجمالي": "Total", "المقبوض": "Received", "المصروفات": "Expenses", "المتبقي على العميل": "Remaining from Client", "تصدير Excel": "Export Excel", "طباعة التقرير": "Print Report", "إدارة النظام والمستخدمين": "System & Users Management", "هوية الشركة": "Company Identity", "اسم الشركة / المؤسسة": "Company / Organization Name", "حفظ الاسم": "Save Name", "شعار الشركة (يظهر في الترويسات والفواتير)": "Company Logo (shown in headers and invoices)", "لا يوجد شعار مخصص حالياً": "No custom logo yet", "حذف الشعار": "Remove Logo", "تعديل كلمة المرور": "Change Password", "الحساب المراد تعديله": "Account to edit", "كلمة المرور الجديدة (6 أحرف على الأقل)": "New password (at least 6 characters)", "تأكيد كلمة المرور الجديدة": "Confirm new password", "حفظ كلمة المرور الجديدة": "Save New Password", "النسخ الاحتياطي": "Backups", "إنشاء نسخة الآن": "Create Backup Now", "تُؤخذ نسخة تلقائية كل ليلة. الاسترجاع يستبدل كل البيانات الحالية.": "An automatic backup is taken every night. Restoring replaces all current data.", "إضافة مستخدم جديد وصلاحياته": "Add New User & Permissions", "الصلاحيات:": "Permissions:", "قسم المقاولات": "Contracting Section", "قسم الديكور": "Decor Section", "التعديل": "Edit", "الحذف": "Delete", "حفظ المستخدم": "Save User", "قائمة المستخدمين": "Users List", "المستخدم / البريد": "User / Email", "الدور": "Role", "الصلاحيات": "Permissions", "إجراء": "Action", "سجل النشاط (آخر 200 حدث)": "Activity Log (last 200 events)", "تحديث": "Refresh", "الوقت": "Time", "المستخدم": "User", "الإجراء": "Action", "الاسم": "Name", "قسم مقاولات البناء": "Building Contracting Section", "قائمة المشاريع": "Projects List", "كل الحالات": "All statuses", "جديد": "New", "قيد التنفيذ": "In progress", "مكتمل": "Completed", "متأخر السداد": "Overdue", "مشروع جديد": "New Project", "تفاصيل المشروع": "Project Details", "رجوع للمشاريع": "Back to Projects", "إجمالي القيمة": "Total Value", "إجمالي المصروفات": "Total Expenses", "المبلغ المتبقي": "Remaining Amount", "الدفعات المستلمة من العميل": "Payments Received from Client", "المستلم:": "Received:", "المتبقي على العميل:": "Remaining from client:", "إضافة دفعة": "Add Payment", "التاريخ": "Date", "المبلغ": "Amount", "ملاحظة": "Note", "مصروفات المشروع (مواد وعمالة ومقاولون)": "Project Expenses (materials, labor, subcontractors)", "إضافة مصروف": "Add Expense", "البيان": "Description", "الفئة": "Category", "القيمة": "Value", "المرفقات (صور العقود والمخططات وملفات PDF)": "Attachments (contract photos, drawings, PDF files)", "رفع": "Upload", "الحد الأقصى 4 ميغابايت للملف، والصور تُضغط تلقائياً.": "Max 4 MB per file; images are compressed automatically.", "قسم أعمال الديكور": "Decor Works Section", "قائمة مشاريع الديكور": "Decor Projects List", "إضافة فاتورة": "Add Invoice", "تفاصيل فاتورة الديكور": "Decor Invoice Details", "اسم العميل / المشروع": "Client / Project Name", "الرقم المدني (إلزامي) *": "Civil ID (required) *", "رقم الهاتف / الواتساب": "Phone / WhatsApp Number", "المبلغ المدفوع مقدمًا": "Advance Payment", "إضافة بنود الخدمة / المواد": "Add Service / Material Items", "إضافة البند للجدول": "Add Item to Table", "المادة": "Item", "الكمية": "Qty", "السعر": "Price", "المجموع": "Total", "ملاحظات وشروط": "Notes & Terms", "إضافة ضريبة القيمة المضافة (5%)": "Add VAT (5%)", "تحديث الفاتورة وتأكيد الحفظ": "Update Invoice & Confirm Save", "التاريخ:": "Date:", "العميل:": "Client:", "الرقم المدني:": "Civil ID:", "الهاتف:": "Phone:", "اسم المادة / الخدمة": "Item / Service", "سعر الوحدة": "Unit Price", "لم يتم إضافة أي بنود بعد.": "No items added yet.", "الإجمالي الكلي:": "Grand Total:", "المبلغ المدفوع:": "Amount Paid:", "المبلغ المتبقي:": "Remaining Amount:", "ملاحظات وشروط:": "Notes & Terms:", "إرسال عبر الواتساب": "Send via WhatsApp", "طباعة / حفظ PDF": "Print / Save PDF", "تفاصيل مشروع الديكور": "Decor Project Details", "الفاتورة والطباعة": "Invoice & Print", "رجوع لمشاريع الديكور": "Back to Decor Projects", "إجمالي قيمة المشروع": "Total Project Value", "المبلغ المدفوع": "Amount Paid", "مصروفات المشروع": "Project Expenses", "صافي الربح (قبل الضريبة)": "Net Profit (before VAT)", "الدفعات المستلمة": "Payments Received", "ملاحظات المشروع": "Project Notes", "حفظ": "Save", "ضريبة القيمة المضافة (5%)": "VAT (5%)", "جدول البنود والمواد والخدمات": "Items, Materials & Services Table", "إضافة بند / مادة": "Add Item / Material", "تغيير كلمة مروري": "Change My Password", "كلمة المرور الحالية": "Current password", "يجب تغيير كلمة المرور": "Password Change Required", "لأسباب أمنية، غيّر كلمة المرور المؤقتة قبل المتابعة.": "For security, change the temporary password before continuing.", "حفظ ومتابعة": "Save & Continue", "تسجيل الخروج": "Logout", "إضافة بند / مادة لمشروع الديكور": "Add Item / Material to Decor Project", "تعديل البند": "Edit Item", "اسم المادة أو الخدمة": "Item or service name", "سعر الوحدة (OMR)": "Unit price (OMR)", "حفظ البند سحابياً": "Save Item to Cloud", "إضافة مصروف لمشروع الديكور": "Add Expense to Decor Project", "مواد": "Materials", "عمالة": "Labor", "مقاول باطن": "Subcontractor", "نقل": "Transport", "أخرى": "Other", "القيمة (OMR)": "Value (OMR)", "حفظ المصروف": "Save Expense", "إضافة فاتورة / مشروع ديكور جديد": "Add New Decor Invoice / Project", "حالة المشروع": "Project Status", "حفظ وإضافة للقائمة": "Save & Add to List", "مشروع مقاولات جديد": "New Contracting Project", "اسم المشروع / العميل": "Project / Client Name", "رقم الهاتف": "Phone Number", "القيمة الإجمالية للمشروع": "Total Project Value", "حفظ المشروع سحابياً": "Save Project to Cloud", "إضافة مصروف جديد": "Add New Expense", "حفظ المادة سحابياً": "Save to Cloud", "تعديل المشروع": "Edit Project", "لا توجد مرفقات.": "No attachments.", "مكتمل وغير مسدّد": "Completed & unpaid", "تذكير": "Remind", "لا توجد مستحقات حالياً.": "No amounts due right now.", "لا توجد أحداث بعد.": "No events yet.", "لا توجد بنود أو مواد مضافة لهذا المشروع بعد.": "No items or materials added to this project yet.", "لا توجد مصروفات مسجلة.": "No expenses recorded.", "لا توجد دفعات مسجلة.": "No payments recorded.", "لا توجد مشاريع أو فواتير ديكور مسجلة.": "No decor projects or invoices recorded.", "التفاصيل والبنود": "Details & Items", "الفاتورة": "Invoice", "لا توجد حركات في هذه الفترة.": "No activity in this period.", "لا توجد بيانات مطابقة.": "No matching data.", "لا توجد مشاريع مقاولات مسجلة حالياً.": "No contracting projects recorded yet.", "فتح المشروع والمواد": "Open Project & Materials", "دفعة سابقة": "Previous payment", "دفعة مقدمة": "Advance payment", "إضافة": "Add", "تعديل": "Edit", "حذف": "Delete", "رفع مرفق": "Upload attachment", "حذف مرفق": "Delete attachment", "مشروع مقاولات": "Contracting project", "فاتورة ديكور": "Decor invoice", "مستخدم": "User", "استرجاع": "Restore", "نسخة احتياطية": "Backup", "تغيير كلمة المرور": "Password change", "أدخل البريد الإلكتروني أو اسم المستخدم": "Enter email or username", "أدخل كلمة المرور هنا": "Enter password here", "الاسم أو الرقم المدني": "Name or Civil ID", "أدخل كلمة المرور الجديدة": "Enter new password", "أعد إدخال كلمة المرور": "Re-enter password", "اسم المستخدم": "Username", "البريد الإلكتروني (اختياري)": "Email (optional)", "كلمة المرور (6 أحرف على الأقل)": "Password (at least 6 characters)", "بحث باسم المشروع، الرقم المدني، أو الهاتف...": "Search by project name, Civil ID, or phone...", "ملاحظة (اختياري)": "Note (optional)", "بحث في المصروفات...": "Search expenses...", "🔍 الاسم، الرقم المدني، الهاتف، رقم الفاتورة...": "🔍 Name, Civil ID, phone, invoice no...", "أدخل الرقم المدني إجبارياً": "Enter the Civil ID (required)", "اسم المادة/الخدمة (مثال: تركيب جيبسون بورد)": "Item/service name (e.g. gypsum board installation)", "الكمية (مثال: 35)": "Qty (e.g. 35)", "ملاحظات وشروط المشروع...": "Project notes and terms...", "بحث باسم البند أو المادة...": "Search by item or material name...", "مثال: تركيب جيبسون بورد": "e.g. gypsum board installation", "مثال: 35": "e.g. 35", "مثال: 4.5": "e.g. 4.5", "مثال: أجرة نجار": "e.g. carpenter wages", "أدخل اسم العميل أو مشروع الديكور": "Enter client or decor project name", "ملاحظات إضافية...": "Additional notes...", "أدخل رقم الهاتف": "Enter phone number", "الختم والتوقيع / Stamp & Signature": "Stamp & Signature"};
+const EN_DICT = {"نظام إدارة المقاولات والديكور المتكامل": "Integrated Contracting & Decor Management System", "تسجيل الدخول للنظام الإداري": "Login to Administrative System", "البريد الإلكتروني أو اسم المستخدم": "Email or Username", "كلمة المرور": "Password", "تسجيل الدخول": "Login", "متصل": "Connected", "التقارير": "Reports", "الإعدادات والمستخدمين": "Settings & Users", "كلمة مروري": "My Password", "خروج": "Logout", "اختر القسم للبدء": "Choose Section to Start", "مقاولات البناء": "Building Contracting", "أعمال الديكور": "Decor Works", "المستحق على العملاء": "Due from Clients", "مقبوض هذا الشهر": "Collected This Month", "مصروف هذا الشهر": "Spent This Month", "مشاريع غير مكتملة": "Incomplete Projects", "المستحقات على العملاء": "Amounts Due from Clients", "المشاريع المكتملة فقط": "Completed projects only", "مشاريع المقاولات تظهر هنا بعد تسجيل أول دفعة لها.": "Contracting projects appear here after their first payment is recorded.", "التقارير المالية والإحصائيات": "Financial Reports & Statistics", "الرئيسية": "Home", "خيارات فلترة التقرير": "Report Filters", "نوع التقرير": "Report Type", "الشامل (الكل)": "Comprehensive (All)", "تقرير يومي": "Daily Report", "تقرير أسبوعي": "Weekly Report", "تقرير شهري": "Monthly Report", "تقرير سنوي": "Yearly Report", "تحديد تاريخ مخصص": "Custom Date Range", "من تاريخ": "From Date", "إلى تاريخ": "To Date", "العميل (اختياري)": "Client (optional)", "تطبيق الفلترة وعرض التقرير": "Apply Filter & Show Report", "تقرير الأداء المالي الشامل": "Comprehensive Financial Performance Report", "تاريخ الاستخراج:": "Generated on:", "الفترة: الكل": "Period: All", "ملخص قسم المقاولات": "Contracting Summary", "إجمالي قيمة المشاريع": "Total Project Value", "إجمالي مصروفات المواد": "Total Material Expenses", "صافي المتبقي / الأرباح": "Net Remaining / Profit", "ملخص قسم الديكور": "Decor Summary", "إجمالي عقود الديكور": "Total Decor Contracts", "إجمالي المبالغ المحصلة": "Total Collected", "المبالغ المتبقية للتحصيل": "Remaining to Collect", "مصروفات الديكور": "Decor Expenses", "صافي ربح الديكور (قبل الضريبة)": "Decor Net Profit (before VAT)", "التدفق النقدي (حسب تواريخ الدفعات والمصروفات)": "Cash Flow (by payment and expense dates)", "إجمالي المقبوض": "Total Received", "إجمالي المصروف": "Total Spent", "صافي التدفق": "Net Cash Flow", "الحركة الشهرية": "Monthly Activity", "مقبوض": "Received", "مصروف": "Spent", "تفاصيل حسب العميل": "Details by Client", "النوع": "Type", "العميل / المشروع": "Client / Project", "الرقم المدني": "Civil ID", "الإجمالي": "Total", "المقبوض": "Received", "المصروفات": "Expenses", "المتبقي على العميل": "Remaining from Client", "تصدير Excel": "Export Excel", "طباعة التقرير": "Print Report", "إدارة النظام والمستخدمين": "System & Users Management", "هوية الشركة": "Company Identity", "اسم الشركة / المؤسسة": "Company / Organization Name", "حفظ الاسم": "Save Name", "شعار الشركة (يظهر في الترويسات والفواتير)": "Company Logo (shown in headers and invoices)", "لا يوجد شعار مخصص حالياً": "No custom logo yet", "حذف الشعار": "Remove Logo", "تعديل كلمة المرور": "Change Password", "الحساب المراد تعديله": "Account to edit", "كلمة المرور الجديدة (6 أحرف على الأقل)": "New password (at least 6 characters)", "تأكيد كلمة المرور الجديدة": "Confirm new password", "حفظ كلمة المرور الجديدة": "Save New Password", "النسخ الاحتياطي": "Backups", "إنشاء نسخة الآن": "Create Backup Now", "تُؤخذ نسخة تلقائية كل ليلة. الاسترجاع يستبدل كل البيانات الحالية.": "An automatic backup is taken every night. Restoring replaces all current data.", "إضافة مستخدم جديد وصلاحياته": "Add New User & Permissions", "الصلاحيات:": "Permissions:", "قسم المقاولات": "Contracting Section", "قسم الديكور": "Decor Section", "التعديل": "Edit", "الحذف": "Delete", "حفظ المستخدم": "Save User", "قائمة المستخدمين": "Users List", "المستخدم / البريد": "User / Email", "الدور": "Role", "الصلاحيات": "Permissions", "إجراء": "Action", "سجل النشاط (آخر 200 حدث)": "Activity Log (last 200 events)", "تحديث": "Refresh", "الوقت": "Time", "المستخدم": "User", "الإجراء": "Action", "الاسم": "Name", "قسم مقاولات البناء": "Building Contracting Section", "قائمة المشاريع": "Projects List", "كل الحالات": "All statuses", "جديد": "New", "قيد التنفيذ": "In progress", "مكتمل": "Completed", "متأخر السداد": "Overdue", "مشروع جديد": "New Project", "تفاصيل المشروع": "Project Details", "رجوع للمشاريع": "Back to Projects", "إجمالي القيمة": "Total Value", "إجمالي المصروفات": "Total Expenses", "المبلغ المتبقي": "Remaining Amount", "الدفعات المستلمة من العميل": "Payments Received from Client", "المستلم:": "Received:", "المتبقي على العميل:": "Remaining from client:", "إضافة دفعة": "Add Payment", "التاريخ": "Date", "المبلغ": "Amount", "ملاحظة": "Note", "مصروفات المشروع (مواد وعمالة ومقاولون)": "Project Expenses (materials, labor, subcontractors)", "إضافة مصروف": "Add Expense", "البيان": "Description", "الفئة": "Category", "القيمة": "Value", "المرفقات (صور العقود والمخططات وملفات PDF)": "Attachments (contract photos, drawings, PDF files)", "رفع": "Upload", "الحد الأقصى 4 ميغابايت للملف، والصور تُضغط تلقائياً.": "Max 4 MB per file; images are compressed automatically.", "قسم أعمال الديكور": "Decor Works Section", "قائمة مشاريع الديكور": "Decor Projects List", "إضافة فاتورة": "Add Invoice", "تفاصيل فاتورة الديكور": "Decor Invoice Details", "اسم العميل / المشروع": "Client / Project Name", "الرقم المدني (إلزامي) *": "Civil ID (required) *", "رقم الهاتف / الواتساب": "Phone / WhatsApp Number", "المبلغ المدفوع مقدمًا": "Advance Payment", "إضافة بنود الخدمة / المواد": "Add Service / Material Items", "إضافة البند للجدول": "Add Item to Table", "المادة": "Item", "الكمية": "Qty", "السعر": "Price", "المجموع": "Total", "ملاحظات وشروط": "Notes & Terms", "إضافة ضريبة القيمة المضافة (5%)": "Add VAT (5%)", "تحديث الفاتورة وتأكيد الحفظ": "Update Invoice & Confirm Save", "التاريخ:": "Date:", "العميل:": "Client:", "الرقم المدني:": "Civil ID:", "الهاتف:": "Phone:", "اسم المادة / الخدمة": "Item / Service", "سعر الوحدة": "Unit Price", "لم يتم إضافة أي بنود بعد.": "No items added yet.", "الإجمالي الكلي:": "Grand Total:", "المبلغ المدفوع:": "Amount Paid:", "المبلغ المتبقي:": "Remaining Amount:", "ملاحظات وشروط:": "Notes & Terms:", "إرسال عبر الواتساب": "Send via WhatsApp", "طباعة / حفظ PDF": "Print / Save PDF", "تفاصيل مشروع الديكور": "Decor Project Details", "الفاتورة والطباعة": "Invoice & Print", "رجوع لمشاريع الديكور": "Back to Decor Projects", "إجمالي قيمة المشروع": "Total Project Value", "المبلغ المدفوع": "Amount Paid", "مصروفات المشروع": "Project Expenses", "صافي الربح (قبل الضريبة)": "Net Profit (before VAT)", "الدفعات المستلمة": "Payments Received", "ملاحظات المشروع": "Project Notes", "حفظ": "Save", "ضريبة القيمة المضافة (5%)": "VAT (5%)", "جدول البنود والمواد والخدمات": "Items, Materials & Services Table", "إضافة بند / مادة": "Add Item / Material", "تغيير كلمة مروري": "Change My Password", "كلمة المرور الحالية": "Current password", "يجب تغيير كلمة المرور": "Password Change Required", "لأسباب أمنية، غيّر كلمة المرور المؤقتة قبل المتابعة.": "For security, change the temporary password before continuing.", "حفظ ومتابعة": "Save & Continue", "تسجيل الخروج": "Logout", "إضافة بند / مادة لمشروع الديكور": "Add Item / Material to Decor Project", "تعديل البند": "Edit Item", "اسم المادة أو الخدمة": "Item or service name", "سعر الوحدة (OMR)": "Unit price (OMR)", "حفظ البند سحابياً": "Save Item to Cloud", "إضافة مصروف لمشروع الديكور": "Add Expense to Decor Project", "مواد": "Materials", "عمالة": "Labor", "مقاول باطن": "Subcontractor", "نقل": "Transport", "أخرى": "Other", "القيمة (OMR)": "Value (OMR)", "حفظ المصروف": "Save Expense", "إضافة فاتورة / مشروع ديكور جديد": "Add New Decor Invoice / Project", "حالة المشروع": "Project Status", "حفظ وإضافة للقائمة": "Save & Add to List", "مشروع مقاولات جديد": "New Contracting Project", "اسم المشروع / العميل": "Project / Client Name", "رقم الهاتف": "Phone Number", "القيمة الإجمالية للمشروع": "Total Project Value", "حفظ المشروع سحابياً": "Save Project to Cloud", "إضافة مصروف جديد": "Add New Expense", "حفظ المادة سحابياً": "Save to Cloud", "تعديل المشروع": "Edit Project", "لا توجد مرفقات.": "No attachments.", "مكتمل وغير مسدّد": "Completed & unpaid", "تذكير": "Remind", "لا توجد مستحقات حالياً.": "No amounts due right now.", "لا توجد أحداث بعد.": "No events yet.", "لا توجد بنود أو مواد مضافة لهذا المشروع بعد.": "No items or materials added to this project yet.", "لا توجد مصروفات مسجلة.": "No expenses recorded.", "لا توجد دفعات مسجلة.": "No payments recorded.", "لا توجد مشاريع أو فواتير ديكور مسجلة.": "No decor projects or invoices recorded.", "التفاصيل والبنود": "Details & Items", "الفاتورة": "Invoice", "لا توجد حركات في هذه الفترة.": "No activity in this period.", "لا توجد بيانات مطابقة.": "No matching data.", "لا توجد مشاريع مقاولات مسجلة حالياً.": "No contracting projects recorded yet.", "فتح المشروع والمواد": "Open Project & Materials", "دفعة سابقة": "Previous payment", "دفعة مقدمة": "Advance payment", "إضافة": "Add", "تعديل": "Edit", "حذف": "Delete", "رفع مرفق": "Upload attachment", "حذف مرفق": "Delete attachment", "مشروع مقاولات": "Contracting project", "فاتورة ديكور": "Decor invoice", "مستخدم": "User", "استرجاع": "Restore", "نسخة احتياطية": "Backup", "تغيير كلمة المرور": "Password change", "أدخل البريد الإلكتروني أو اسم المستخدم": "Enter email or username", "أدخل كلمة المرور هنا": "Enter password here", "الاسم أو الرقم المدني": "Name or Civil ID", "أدخل كلمة المرور الجديدة": "Enter new password", "أعد إدخال كلمة المرور": "Re-enter password", "اسم المستخدم": "Username", "البريد الإلكتروني (اختياري)": "Email (optional)", "كلمة المرور (6 أحرف على الأقل)": "Password (at least 6 characters)", "بحث باسم المشروع، الرقم المدني، أو الهاتف...": "Search by project name, Civil ID, or phone...", "ملاحظة (اختياري)": "Note (optional)", "بحث في المصروفات...": "Search expenses...", "🔍 الاسم، الرقم المدني، الهاتف، رقم الفاتورة...": "🔍 Name, Civil ID, phone, invoice no...", "أدخل الرقم المدني إجبارياً": "Enter the Civil ID (required)", "اسم المادة/الخدمة (مثال: تركيب جيبسون بورد)": "Item/service name (e.g. gypsum board installation)", "الكمية (مثال: 35)": "Qty (e.g. 35)", "ملاحظات وشروط المشروع...": "Project notes and terms...", "بحث باسم البند أو المادة...": "Search by item or material name...", "مثال: تركيب جيبسون بورد": "e.g. gypsum board installation", "مثال: 35": "e.g. 35", "مثال: 4.5": "e.g. 4.5", "مثال: أجرة نجار": "e.g. carpenter wages", "أدخل اسم العميل أو مشروع الديكور": "Enter client or decor project name", "ملاحظات إضافية...": "Additional notes...", "أدخل رقم الهاتف": "Enter phone number", "إرسال الفاتورة PDF": "Send Invoice PDF", "الفاتورة جاهزة": "Invoice Ready", "مشاركة (واتساب وغيره)": "Share (WhatsApp & more)", "تنزيل ملف PDF": "Download PDF", "فتح محادثة واتساب مع العميل": "Open WhatsApp chat with client", "للإرسال من الكمبيوتر: نزّل الملف أولاً، ثم افتح محادثة العميل واسحب الملف إليها.": "On a computer: download the file first, then open the client chat and drag the file into it.", "الختم والتوقيع / Stamp & Signature": "Stamp & Signature"};
 const EN_TOKENS = [["(الرقم المدني:", "(Civil ID:"], ["مشروع ديكور:", "Decor project:"], ["المشروع:", "Project:"], ["المستلم من العميل:", "Received from client:"], ["(شامل الضريبة)", "(incl. VAT)"], ["الرقم المدني:", "Civil ID:"], ["الإجمالي:", "Total:"], ["المدفوع:", "Paid:"], ["المتبقي:", "Remaining:"], ["المصروفات:", "Expenses:"], ["الهاتف:", "Phone:"]];
 const EN_PATTERNS = [["^مقاولات(?= · |$)", "Contracting"], ["^ديكور(?= · |$)", "Decor"]].map(p => [new RegExp(p[0]), p[1]]);
 const AR_RE = /[\u0600-\u06FF]/;
@@ -1555,6 +1559,121 @@ function generateDecorInvoice(skipSave = false) {
 function filterDecorInvoices() {
     const input = $('searchDecorInput');
     renderDecorProjectsList(input ? input.value.toLowerCase() : '');
+}
+
+// ===== إرسال الفاتورة كملف PDF (المكتبات تُحمَّل عند أول استعمال فقط) =====
+let pdfShare = null;
+const PDF_LIBS = {
+    html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+    jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+
+function loadScriptOnce(url, isReady) {
+    return new Promise((resolve, reject) => {
+        if (isReady()) { resolve(); return; }
+        const s = document.createElement('script');
+        s.src = url;
+        s.onload = () => (isReady() ? resolve() : reject(new Error('lib')));
+        s.onerror = () => reject(new Error('lib'));
+        document.head.appendChild(s);
+    });
+}
+
+// يحوّل الفاتورة المعروضة إلى صورة بعرض A4 ثم يضعها في ملف PDF (الصورة تحفظ الحروف العربية سليمة)
+async function buildInvoicePdf() {
+    await loadScriptOnce(PDF_LIBS.html2canvas, () => !!window.html2canvas);
+    await loadScriptOnce(PDF_LIBS.jspdf, () => !!(window.jspdf && window.jspdf.jsPDF));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;';
+    const clone = $('printableArea').cloneNode(true);
+    clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    clone.style.cssText = 'width:794px;max-width:none;margin:0;box-shadow:none;border:none;border-radius:0;';
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
+    try {
+        const canvas = await window.html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+        const img = canvas.toDataURL('image/jpeg', 0.92);
+        const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const pageW = 210, pageH = 297;
+        const imgH = canvas.height * pageW / canvas.width;
+        let left = imgH - pageH;
+        pdf.addImage(img, 'JPEG', 0, 0, pageW, imgH);
+        while (left > 0.5) {
+            pdf.addPage();
+            pdf.addImage(img, 'JPEG', 0, left - imgH, pageW, imgH);
+            left -= pageH;
+        }
+        return pdf.output('blob');
+    } finally {
+        document.body.removeChild(holder);
+    }
+}
+
+async function startSharePdf() {
+    const invNo = $('viewInvNo').innerText.trim();
+    if (!$('activeDecorInvoiceId').value || invNo === '-') {
+        alert(tr('احفظ الفاتورة أولاً (زر تحديث الفاتورة وتأكيد الحفظ) ثم أرسلها', 'Save the invoice first, then send it'));
+        return;
+    }
+    const btn = $('sharePdfBtn');
+    btn.disabled = true;
+    notify(tr('جاري تجهيز ملف PDF...', 'Preparing the PDF...'), 'info');
+    try {
+        const blob = await buildInvoicePdf();
+        const name = invNo + '.pdf';
+        const clientName = $('decClientName').value || '';
+        const company = dbData.companyName || '';
+        const total = $('viewTotal').innerText;
+        const remaining = $('viewRemaining').innerText;
+        const msg = tr(
+            `السلام عليكم ${clientName}،\nمرفق فاتورتكم رقم ${invNo} من ${company}.\nالإجمالي: ${total} | المتبقي: ${remaining}\nشكراً لكم.`,
+            `Hello ${clientName},\nPlease find attached your invoice ${invNo} from ${company}.\nTotal: ${total} | Remaining: ${remaining}\nThank you.`);
+        pdfShare = { blob: blob, file: new File([blob], name, { type: 'application/pdf' }), name: name,
+                     phone: normalizePhone($('decClientPhone').value), msg: msg, size: blob.size };
+        openSharePdfModal();
+    } catch (e) {
+        alert(tr('تعذر تجهيز ملف PDF. تحقق من الإنترنت وحاول مرة أخرى.', 'Could not prepare the PDF. Check your connection and try again.'));
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function openSharePdfModal() {
+    $('sharePdfInfo').textContent = pdfShare.name + ' · ' + Math.max(1, Math.round(pdfShare.size / 1024)) + ' KB';
+    const canShare = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [pdfShare.file] }));
+    $('sharePdfNativeBtn').classList.toggle('d-none', !canShare);
+    $('sharePdfWhatsappBtn').disabled = !pdfShare.phone;
+    $('sharePdfHint').classList.toggle('d-none', canShare);
+    bootstrap.Modal.getOrCreateInstance($('sharePdfModal')).show();
+}
+
+async function sharePdfNative() {
+    if (!pdfShare) return;
+    try {
+        await navigator.share({ files: [pdfShare.file], title: pdfShare.name, text: pdfShare.msg });
+    } catch (e) {
+        if (e && e.name !== 'AbortError') alert(tr('تعذرت المشاركة، استخدم زر التنزيل', 'Sharing failed, use the download button'));
+    }
+}
+
+function downloadPdf() {
+    if (!pdfShare) return;
+    const url = URL.createObjectURL(pdfShare.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = pdfShare.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function openWhatsappChat() {
+    if (!pdfShare || !pdfShare.phone) return;
+    window.open('https://wa.me/' + pdfShare.phone + '?text=' + encodeURIComponent(pdfShare.msg), '_blank');
 }
 
 function sendWhatsApp() {
